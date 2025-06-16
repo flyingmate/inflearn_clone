@@ -1,0 +1,80 @@
+<div class="flex items-center justify-between mb-6">
+  <div>
+    <h1 class="text-3xl font-bold tracking-tight">강의 정보 수정</h1>
+    <p class="text-muted-foreground"><%= @course.title %> 강의의 정보를 수정합니다</p>
+  </div>
+</div>
+
+<div class="max-w-2xl">
+  <div class="rounded-lg border bg-card text-card-foreground shadow-sm">
+    <div class="flex flex-col space-y-1.5 p-6">
+      <h3 class="text-2xl font-semibold leading-none tracking-tight">강의 정보</h3>
+      <p class="text-sm text-muted-foreground">강의의 기본 정보를 수정하세요</p>
+    </div>
+    <div class="p-6 pt-0">
+      <%= form_with model: [:admin, @course], local: true, class: "space-y-6" do |form| %>
+        <% if @course.errors.any? %>
+          <div class="rounded-lg border border-red-200 bg-red-50 p-4">
+            <div class="flex">
+              <div class="flex-shrink-0">
+                <svg class="h-5 w-5 text-red-400" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path>
+                </svg>
+              </div>
+              <div class="ml-3">
+                <h3 class="text-sm font-medium text-red-800">오류가 발생했습니다</h3>
+                <div class="mt-2 text-sm text-red-700">
+                  <ul class="list-disc space-y-1 pl-5">
+                    <% @course.errors.full_messages.each do |message| %>
+                      <li><%= message %></li>
+                    <% end %>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        <% end %>
+
+        <div class="grid gap-4">
+          <div class="grid gap-2">
+            <%= form.label :title, "강의 제목", class: "text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70" %>
+            <%= form.text_field :title, class: "flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50", placeholder: "강의 제목을 입력하세요" %>
+          </div>
+
+          <div class="grid gap-2">
+            <%= form.label :description, "강의 설명", class: "text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70" %>
+            <%= form.text_area :description, rows: 4, class: "flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50", placeholder: "강의에 대한 설명을 입력하세요" %>
+          </div>
+
+          <div class="grid gap-2">
+            <%= form.label :category, "카테고리", class: "text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70" %>
+            <%= form.select :category, options_for_select([
+              ['웹 개발', 'web'],
+              ['프론트엔드', 'frontend'],
+              ['백엔드', 'backend'],
+              ['모바일', 'mobile'],
+              ['데이터 과학', 'data-science'],
+              ['디자인', 'design'],
+              ['인공지능', 'ai']
+            ], @course.category), {}, { class: "flex h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50" } %>
+          </div>
+
+          <div class="grid gap-2">
+            <%= form.label :price, "가격 (원)", class: "text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70" %>
+            <%= form.number_field :price, class: "flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50", placeholder: "가격을 입력하세요", min: 0 %>
+          </div>
+
+          <div class="grid gap-2">
+            <%= form.label :instructor_id, "강사", class: "text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70" %>
+            <%= form.select :instructor_id, options_from_collection_for_select(User.where(role: 'instructor'), :id, :name, @course.instructor_id), { prompt: '강사를 선택하세요' }, { class: "flex h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50" } %>
+          </div>
+        </div>
+
+        <div class="flex items-center space-x-2 pt-4">
+          <%= form.submit "강의 수정", class: "inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-10 px-4 py-2" %>
+          <%= link_to "취소", admin_course_path(@course), class: "inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2" %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

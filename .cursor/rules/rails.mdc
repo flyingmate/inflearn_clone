@@ -1,0 +1,6 @@
+---
+description: 
+globs: 
+alwaysApply: true
+---
+**서버 재시작(rails server)을 절대로 하지 말아줘!!**

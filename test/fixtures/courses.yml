@@ -1,0 +1,21 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  title: MyString
+  description: MyText
+  instructor_id: 1
+  price: 9.99
+  thumbnail: MyString
+  level: MyString
+  category: MyString
+  duration: 1
+
+two:
+  title: MyString
+  description: MyText
+  instructor_id: 1
+  price: 9.99
+  thumbnail: MyString
+  level: MyString
+  category: MyString
+  duration: 1

@@ -1,0 +1,117 @@
+<% content_for :title, "결제 실패 - 인프런 클론" %>
+
+<div class="container mx-auto py-12 px-4">
+  <div class="max-w-2xl mx-auto text-center">
+    <!-- 실패 아이콘 -->
+    <div class="mb-8">
+      <div class="w-24 h-24 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-6">
+        <svg class="w-12 h-12 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+        </svg>
+      </div>
+      
+      <h1 class="text-3xl font-bold text-gray-900 mb-4">결제에 실패했습니다</h1>
+      <p class="text-lg text-gray-600">결제 처리 중 문제가 발생했습니다.</p>
+    </div>
+    
+    <!-- 오류 정보 -->
+    <% if @error_message || @error_code %>
+      <div class="bg-red-50 border border-red-200 rounded-lg p-6 mb-8">
+        <h2 class="text-lg font-semibold text-red-800 mb-3">오류 상세 정보</h2>
+        
+        <div class="text-left space-y-2">
+          <% if @error_code %>
+            <div class="flex justify-between">
+              <span class="text-red-700 font-medium">오류 코드:</span>
+              <span class="text-red-600"><%= @error_code %></span>
+            </div>
+          <% end %>
+          
+          <% if @error_message %>
+            <div class="flex justify-between">
+              <span class="text-red-700 font-medium">오류 메시지:</span>
+              <span class="text-red-600"><%= @error_message %></span>
+            </div>
+          <% end %>
+          
+          <% if @payment %>
+            <div class="flex justify-between">
+              <span class="text-red-700 font-medium">주문번호:</span>
+              <span class="text-red-600"><%= @payment.order_id %></span>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+    
+    <!-- 일반적인 해결 방법 -->
+    <div class="bg-gray-50 rounded-lg p-6 mb-8">
+      <h3 class="text-lg font-semibold text-gray-800 mb-4">결제 실패 원인 및 해결방법</h3>
+      
+      <div class="text-left space-y-3 text-sm text-gray-700">
+        <div class="flex items-start">
+          <svg class="w-4 h-4 text-gray-500 mt-0.5 mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
+          <span><strong>카드 정보 확인:</strong> 카드번호, 유효기간, CVC번호를 다시 확인해주세요.</span>
+        </div>
+        
+        <div class="flex items-start">
+          <svg class="w-4 h-4 text-gray-500 mt-0.5 mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
+          <span><strong>한도 확인:</strong> 카드 한도가 충분한지 확인해주세요.</span>
+        </div>
+        
+        <div class="flex items-start">
+          <svg class="w-4 h-4 text-gray-500 mt-0.5 mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
+          <span><strong>네트워크 연결:</strong> 인터넷 연결 상태를 확인해주세요.</span>
+        </div>
+        
+        <div class="flex items-start">
+          <svg class="w-4 h-4 text-gray-500 mt-0.5 mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
+          <span><strong>다른 결제수단:</strong> 다른 카드나 결제수단을 시도해주세요.</span>
+        </div>
+      </div>
+    </div>
+    
+    <!-- 액션 버튼들 -->
+    <div class="flex flex-col sm:flex-row gap-4 justify-center">
+      <a href="<%= cart_path %>" class="bg-green-600 text-white px-8 py-3 rounded-lg font-semibold hover:bg-green-700 transition-colors duration-200 inline-flex items-center justify-center">
+        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path>
+        </svg>
+        장바구니로 돌아가기
+      </a>
+      
+      <a href="<%= new_payment_path %>" class="bg-blue-600 text-white px-8 py-3 rounded-lg font-semibold hover:bg-blue-700 transition-colors duration-200 inline-flex items-center justify-center">
+        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+        </svg>
+        다시 결제하기
+      </a>
+      
+      <a href="<%= root_path %>" class="bg-white text-gray-700 px-8 py-3 rounded-lg font-semibold border border-gray-300 hover:bg-gray-50 transition-colors duration-200 inline-flex items-center justify-center">
+        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+        </svg>
+        홈으로 이동
+      </a>
+    </div>
+    
+    <!-- 고객센터 정보 -->
+    <div class="mt-8 p-4 bg-yellow-50 rounded-lg border border-yellow-200">
+      <p class="text-sm text-yellow-800">
+        <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+        </svg>
+        문제가 지속적으로 발생하시면 <strong>고객센터(1588-0000)</strong>로 문의해 주세요. 
+        운영시간: 평일 09:00 ~ 18:00 (주말/공휴일 제외)
+      </p>
+    </div>
+  </div>
+</div>

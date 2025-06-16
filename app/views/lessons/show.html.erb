@@ -1,0 +1,189 @@
+<div class="min-h-screen bg-gray-50">
+  <!-- 상단 네비게이션 -->
+  <div class="bg-white border-b border-gray-200 px-4 py-3">
+    <div class="flex items-center justify-between">
+      <div class="flex items-center space-x-4">
+        <%= link_to course_path(@course), class: "text-gray-600 hover:text-gray-800" do %>
+          <i class="bi bi-arrow-left text-xl"></i>
+        <% end %>
+        <div>
+          <h1 class="text-lg font-semibold text-gray-900"><%= @lesson.title %></h1>
+          <p class="text-sm text-gray-600"><%= @course.title %></p>
+        </div>
+      </div>
+      
+      <!-- 이전/다음 강의 버튼 -->
+      <div class="flex items-center space-x-2">
+        <% if @prev_lesson %>
+          <%= link_to course_lesson_path(@course, @prev_lesson), class: "px-3 py-2 text-sm bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200 transition-colors" do %>
+            <i class="bi bi-chevron-left"></i> 이전
+          <% end %>
+        <% end %>
+        
+        <% if @next_lesson %>
+          <%= link_to course_lesson_path(@course, @next_lesson), class: "px-3 py-2 text-sm bg-green-500 text-white rounded-md hover:bg-green-600 transition-colors" do %>
+            다음 <i class="bi bi-chevron-right"></i>
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex">
+    <!-- 메인 비디오 영역 -->
+    <div class="flex-1">
+      <!-- 비디오 플레이어 -->
+      <div class="bg-black aspect-video">
+        <% if @lesson.video_url.present? %>
+          <video 
+            controls 
+            class="w-full h-full"
+            poster="<%= @lesson.thumbnail_url if @lesson.thumbnail_url.present? %>"
+          >
+            <source src="<%= @lesson.video_url %>" type="video/mp4">
+            <p class="text-white p-8 text-center">
+              브라우저가 비디오를 지원하지 않습니다.
+            </p>
+          </video>
+        <% else %>
+          <div class="w-full h-full flex items-center justify-center text-white">
+            <div class="text-center">
+              <i class="bi bi-play-circle text-6xl mb-4 opacity-50"></i>
+              <p class="text-lg">비디오가 준비 중입니다</p>
+            </div>
+          </div>
+        <% end %>
+      </div>
+
+      <!-- 강의 정보 -->
+      <div class="p-6 bg-white">
+        <div class="mb-4">
+          <h2 class="text-2xl font-bold text-gray-900 mb-2"><%= @lesson.title %></h2>
+          <div class="flex items-center text-sm text-gray-600 space-x-4">
+            <span>
+              <i class="bi bi-clock"></i>
+              <%= @lesson.duration.present? ? "#{@lesson.duration}분" : "시간 정보 없음" %>
+            </span>
+            <span>
+              <i class="bi bi-list-ol"></i>
+              <%= @course_lessons.index(@lesson) + 1 %>강 / <%= @course_lessons.count %>강
+            </span>
+          </div>
+        </div>
+
+        <% if @lesson.description.present? %>
+          <div class="prose max-w-none">
+            <h3 class="text-lg font-semibold mb-3">강의 내용</h3>
+            <div class="text-gray-700 leading-relaxed">
+              <%= simple_format(@lesson.description) %>
+            </div>
+          </div>
+        <% end %>
+
+        <!-- 학습 진행률 -->
+        <div class="mt-6 p-4 bg-gray-50 rounded-lg">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-sm font-medium text-gray-700">학습 진행률</span>
+            <span class="text-sm text-gray-600">
+              <%= (@course_lessons.index(@lesson) + 1) * 100 / @course_lessons.count %>%
+            </span>
+          </div>
+          <div class="w-full bg-gray-200 rounded-full h-2">
+            <div 
+              class="bg-green-500 h-2 rounded-full transition-all duration-300" 
+              style="width: <%= (@course_lessons.index(@lesson) + 1) * 100 / @course_lessons.count %>%"
+            ></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 사이드바 - 강의 목록 -->
+    <div class="w-80 bg-white border-l border-gray-200 h-screen overflow-y-auto">
+      <div class="p-4 border-b border-gray-200">
+        <h3 class="font-semibold text-gray-900">강의 목록</h3>
+        <p class="text-sm text-gray-600 mt-1">총 <%= @course_lessons.count %>개 강의</p>
+      </div>
+
+      <div class="divide-y divide-gray-100">
+        <% @course_lessons.each_with_index do |lesson, index| %>
+          <div class="<%= 'bg-green-50 border-r-4 border-green-500' if lesson == @lesson %>">
+            <%= link_to course_lesson_path(@course, lesson), 
+                class: "block p-4 hover:bg-gray-50 transition-colors #{'bg-green-50' if lesson == @lesson}" do %>
+              <div class="flex items-start space-x-3">
+                <div class="flex-shrink-0 mt-1">
+                  <% if lesson == @lesson %>
+                    <div class="w-6 h-6 bg-green-500 rounded-full flex items-center justify-center">
+                      <i class="bi bi-play-fill text-white text-xs"></i>
+                    </div>
+                  <% else %>
+                    <div class="w-6 h-6 bg-gray-200 rounded-full flex items-center justify-center text-gray-600 text-xs font-medium">
+                      <%= index + 1 %>
+                    </div>
+                  <% end %>
+                </div>
+                
+                <div class="flex-1 min-w-0">
+                  <p class="text-sm font-medium text-gray-900 truncate">
+                    <%= lesson.title %>
+                  </p>
+                  <div class="flex items-center mt-1 text-xs text-gray-500 space-x-2">
+                    <span>
+                      <i class="bi bi-clock"></i>
+                      <%= lesson.duration.present? ? "#{lesson.duration}분" : "-" %>
+                    </span>
+                    <% if lesson == @lesson %>
+                      <span class="text-green-600 font-medium">
+                        <i class="bi bi-play-circle-fill"></i> 재생 중
+                      </span>
+                    <% end %>
+                  </div>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+
+      <!-- 강의 완료 버튼 -->
+      <div class="p-4 border-t border-gray-200 bg-gray-50">
+        <% if @next_lesson %>
+          <%= link_to course_lesson_path(@course, @next_lesson), 
+              class: "w-full bg-green-500 text-white py-3 px-4 rounded-md hover:bg-green-600 transition-colors flex items-center justify-center font-medium" do %>
+            다음 강의로 이동 <i class="bi bi-chevron-right ml-2"></i>
+          <% end %>
+        <% else %>
+          <%= link_to course_path(@course), 
+              class: "w-full bg-blue-500 text-white py-3 px-4 rounded-md hover:bg-blue-600 transition-colors flex items-center justify-center font-medium" do %>
+            <i class="bi bi-check-circle mr-2"></i> 강의 완료
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* 비디오 플레이어 커스텀 스타일 */
+  video::-webkit-media-controls-panel {
+    background-color: rgba(0, 0, 0, 0.8);
+  }
+  
+  /* 스크롤바 스타일 */
+  .overflow-y-auto::-webkit-scrollbar {
+    width: 6px;
+  }
+  
+  .overflow-y-auto::-webkit-scrollbar-track {
+    background: #f1f1f1;
+  }
+  
+  .overflow-y-auto::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 3px;
+  }
+  
+  .overflow-y-auto::-webkit-scrollbar-thumb:hover {
+    background: #a8a8a8;
+  }
+</style>

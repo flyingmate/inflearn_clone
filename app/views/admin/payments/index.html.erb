@@ -1,0 +1,106 @@
+<div class="flex items-center justify-between mb-6">
+  <div>
+    <h1 class="text-3xl font-bold tracking-tight">결제 관리</h1>
+    <p class="text-muted-foreground">플랫폼의 모든 결제 내역을 관리합니다</p>
+  </div>
+</div>
+
+<div class="rounded-md border">
+  <div class="relative w-full overflow-auto">
+    <table class="w-full caption-bottom text-sm">
+      <thead class="[&_tr]:border-b">
+        <tr class="border-b transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted">
+          <th class="h-12 px-4 text-left align-middle font-medium text-muted-foreground [&:has([role=checkbox])]:pr-0">
+            <div class="flex items-center space-x-2">
+              <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path>
+              </svg>
+              <span>결제</span>
+            </div>
+          </th>
+          <th class="h-12 px-4 text-left align-middle font-medium text-muted-foreground [&:has([role=checkbox])]:pr-0">사용자</th>
+          <th class="h-12 px-4 text-left align-middle font-medium text-muted-foreground [&:has([role=checkbox])]:pr-0">금액</th>
+          <th class="h-12 px-4 text-left align-middle font-medium text-muted-foreground [&:has([role=checkbox])]:pr-0">상태</th>
+          <th class="h-12 px-4 text-left align-middle font-medium text-muted-foreground [&:has([role=checkbox])]:pr-0">결제일</th>
+          <th class="h-12 px-4 text-left align-middle font-medium text-muted-foreground [&:has([role=checkbox])]:pr-0">액션</th>
+        </tr>
+      </thead>
+      <tbody class="[&_tr:last-child]:border-0">
+        <% @payments.each do |payment| %>
+          <tr class="border-b transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted">
+            <td class="p-4 align-middle [&:has([role=checkbox])]:pr-0">
+              <div class="flex items-center space-x-3">
+                <div class="h-10 w-10 rounded-lg bg-muted flex items-center justify-center">
+                  <svg class="h-5 w-5 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2zM10 8.5a.5.5 0 11-1 0 .5.5 0 011 0zm5 5a.5.5 0 11-1 0 .5.5 0 011 0z"></path>
+                  </svg>
+                </div>
+                <div>
+                  <div class="font-medium">결제 #<%= payment.id %></div>
+                  <div class="text-sm text-muted-foreground">결제 ID</div>
+                </div>
+              </div>
+            </td>
+            <td class="p-4 align-middle [&:has([role=checkbox])]:pr-0">
+              <div class="flex items-center space-x-3">
+                <div class="h-8 w-8 rounded-full bg-muted flex items-center justify-center">
+                  <span class="text-xs font-medium"><%= payment.user.name.first %></span>
+                </div>
+                <div>
+                  <div class="text-sm font-medium"><%= payment.user.name %></div>
+                  <div class="text-sm text-muted-foreground"><%= payment.user.email %></div>
+                </div>
+              </div>
+            </td>
+            <td class="p-4 align-middle [&:has([role=checkbox])]:pr-0">
+              <div class="text-sm font-medium">₩<%= number_with_delimiter(payment.amount) %></div>
+            </td>
+            <td class="p-4 align-middle [&:has([role=checkbox])]:pr-0">
+              <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium 
+                <%= payment.status == 'approved' ? 'bg-green-100 text-green-800' : 
+                    payment.status == 'pending' ? 'bg-yellow-100 text-yellow-800' : 
+                    'bg-red-100 text-red-800' %>">
+                <% if payment.status == 'approved' %>
+                  <svg class="mr-1 h-3 w-3" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                  </svg>
+                <% elsif payment.status == 'pending' %>
+                  <svg class="mr-1 h-3 w-3" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"></path>
+                  </svg>
+                <% else %>
+                  <svg class="mr-1 h-3 w-3" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path>
+                  </svg>
+                <% end %>
+                <%= payment.status %>
+              </span>
+            </td>
+            <td class="p-4 align-middle [&:has([role=checkbox])]:pr-0">
+              <div class="text-sm text-muted-foreground">
+                <%= payment.created_at.strftime("%Y년 %m월 %d일 %H:%M") %>
+              </div>
+            </td>
+            <td class="p-4 align-middle [&:has([role=checkbox])]:pr-0">
+              <div class="flex items-center space-x-2">
+                <%= link_to admin_payment_path(payment), class: "inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-8 w-8" do %>
+                  <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                  </svg>
+                <% end %>
+                <%= button_to admin_payment_path(payment), method: :delete, 
+                              data: { confirm: "정말 이 결제 정보를 삭제하시겠습니까?" }, 
+                              class: "inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-destructive hover:text-destructive-foreground h-8 w-8" do %>
+                  <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                  </svg>
+                <% end %>
+              </div>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>

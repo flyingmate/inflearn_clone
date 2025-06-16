@@ -1,0 +1,463 @@
+<% content_for :title, "결제하기 - 인프런 클론" %>
+
+<div class="container mx-auto py-8 px-4">
+  <div class="max-w-4xl mx-auto">
+    <h1 class="text-3xl font-bold mb-8 text-center">강의 결제</h1>
+    
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <!-- 주문 정보 -->
+      <div class="bg-white rounded-lg shadow-md p-6">
+        <h2 class="text-xl font-semibold mb-6 text-gray-800">주문 내역</h2>
+        
+        <div class="space-y-4 mb-6">
+          <% @cart_items.each do |item| %>
+            <div class="flex items-center border-b border-gray-200 pb-4">
+              <% if item.course.thumbnail.present? %>
+                <img src="<%= item.course.thumbnail %>" alt="<%= item.course.title %>" class="w-16 h-12 object-cover rounded mr-4">
+              <% else %>
+                <div class="w-16 h-12 bg-gray-200 rounded flex items-center justify-center mr-4">
+                  <i class="bi bi-play-circle text-gray-500"></i>
+                </div>
+              <% end %>
+              
+              <div class="flex-grow">
+                <h3 class="font-medium text-gray-900"><%= item.course.title %></h3>
+                <p class="text-sm text-gray-600"><%= item.course.instructor.name %></p>
+              </div>
+              
+              <div class="text-right">
+                <span class="font-semibold text-green-600">
+                  <%= item.course.price == 0 ? '무료' : "₩#{number_with_delimiter(item.course.price)}" %>
+                </span>
+              </div>
+            </div>
+          <% end %>
+        </div>
+        
+        <!-- 결제 금액 -->
+        <div class="border-t border-gray-200 pt-4">
+          <div class="flex justify-between items-center mb-2">
+            <span class="text-gray-600">강의 수:</span>
+            <span class="font-medium"><%= @cart_items.count %>개</span>
+          </div>
+          <div class="flex justify-between items-center text-lg font-bold text-gray-900">
+            <span>총 결제 금액:</span>
+            <span class="text-green-600">₩<%= number_with_delimiter(@total_amount) %></span>
+          </div>
+        </div>
+        
+        <!-- 주문자 정보 -->
+        <div class="mt-6 pt-6 border-t border-gray-200">
+          <h3 class="text-lg font-semibold mb-4 text-gray-800">주문자 정보</h3>
+          <div class="space-y-2">
+            <p class="text-gray-700"><span class="font-medium">이름:</span> <%= current_user.name %></p>
+            <p class="text-gray-700"><span class="font-medium">이메일:</span> <%= current_user.email %></p>
+            <p class="text-gray-700"><span class="font-medium">주문번호:</span> <%= @order_id %></p>
+          </div>
+        </div>
+      </div>
+      
+      <!-- 결제 위젯 -->
+      <div class="bg-white rounded-lg shadow-md p-6">
+        <h2 class="text-xl font-semibold mb-6 text-gray-800">결제 수단</h2>
+        
+        <!-- 토스페이먼츠 결제 위젯이 여기에 로드됩니다 -->
+        <div id="payment-widget" class="w-full"></div>
+        <div id="agreement" class="w-full mt-4"></div>
+        
+        <button id="payment-button" class="w-full bg-blue-600 text-white py-4 rounded-lg text-lg font-semibold hover:bg-blue-700 transition-colors duration-200 mt-6" disabled>
+          결제 시스템 로딩 중...
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 토스페이먼츠 결제위젯 v2 스크립트 -->
+<script src="https://js.tosspayments.com/v2/standard"></script>
+
+<script>
+(function() {
+  'use strict';
+  
+  // 결제 정보
+  const PAYMENT_CONFIG = {
+    amount: <%= @total_amount %>,
+    orderId: "<%= @order_id %>",
+    orderName: "<%= @cart_items.count %>개 강의",
+    customerName: "<%= current_user.name %>",
+    customerEmail: "<%= current_user.email %>",
+    clientKey: "test_gck_docs_Ovk5rk1EwkEbP0W43n07xlzm"
+  };
+  
+  // 전역 상태 관리
+  let paymentWidget = null;
+  let isInitialized = false;
+  let isInitializing = false;
+  let isPaymentProcessing = false; // 결제 진행 중 플래그 추가
+  let paymentButton = null;
+  
+  // Toast 메시지 함수
+  function showToastMessage(message, type = 'info') {
+    if (typeof window.showToast === 'function') {
+      window.showToast(message, type);
+    } else {
+      console.log(`[${type.toUpperCase()}] ${message}`);
+      alert(message);
+    }
+  }
+  
+  // DOM 요소 확인
+  function checkElements() {
+    const widgetContainer = document.getElementById("payment-widget");
+    const agreementContainer = document.getElementById("agreement");
+    const button = document.getElementById("payment-button");
+    
+    return widgetContainer && agreementContainer && button;
+  }
+  
+  // 토스페이먼츠 스크립트 로딩 확인
+  function checkTossPaymentsLoaded() {
+    return typeof window.TossPayments !== 'undefined';
+  }
+  
+  // 토스페이먼츠 스크립트 대기
+  async function waitForTossPayments() {
+    let attempts = 0;
+    const maxAttempts = 30; // 3초 대기
+    
+    while (!checkTossPaymentsLoaded() && attempts < maxAttempts) {
+      console.log(`Waiting for TossPayments script... (${attempts + 1}/${maxAttempts})`);
+      await new Promise(resolve => setTimeout(resolve, 100));
+      attempts++;
+    }
+    
+    return checkTossPaymentsLoaded();
+  }
+  
+  // DOM 컨테이너 완전 재생성
+  function recreateWidgetContainers() {
+    const paymentSection = document.querySelector('.bg-white.rounded-lg.shadow-md.p-6:last-child');
+    
+    if (!paymentSection) {
+      console.error("Payment section not found");
+      return false;
+    }
+    
+    // 기존 위젯 컨테이너들 완전 제거
+    const oldWidgetContainer = document.getElementById("payment-widget");
+    const oldAgreementContainer = document.getElementById("agreement");
+    
+    if (oldWidgetContainer) {
+      oldWidgetContainer.remove();
+    }
+    if (oldAgreementContainer) {
+      oldAgreementContainer.remove();
+    }
+    
+    // 새로운 위젯 컨테이너들 생성
+    const newWidgetContainer = document.createElement('div');
+    newWidgetContainer.id = 'payment-widget';
+    newWidgetContainer.className = 'w-full';
+    
+    const newAgreementContainer = document.createElement('div');
+    newAgreementContainer.id = 'agreement';
+    newAgreementContainer.className = 'w-full mt-4';
+    
+    // 결제 버튼 찾기
+    const button = paymentSection.querySelector('#payment-button');
+    if (!button) {
+      console.error("Payment button not found");
+      return false;
+    }
+    
+    // 버튼 앞에 새 컨테이너들 삽입
+    paymentSection.insertBefore(newWidgetContainer, button);
+    paymentSection.insertBefore(newAgreementContainer, button);
+    
+    console.log("Widget containers completely recreated");
+    return true;
+  }
+  
+  // 결제 위젯 초기화
+  async function initializePaymentWidget() {
+    try {
+      console.log("Starting payment widget initialization...");
+      
+      // 토스페이먼츠 스크립트 로딩 확인
+      if (!await waitForTossPayments()) {
+        throw new Error("토스페이먼츠 스크립트 로딩 실패");
+      }
+      
+      console.log("TossPayments script loaded successfully");
+      
+      // DOM 컨테이너 완전 재생성
+      if (!recreateWidgetContainers()) {
+        throw new Error("위젯 컨테이너 재생성 실패");
+      }
+      
+      // 이전 위젯 참조 완전 정리
+      paymentWidget = null;
+      
+      // DOM 재생성 후 대기
+      await new Promise(resolve => setTimeout(resolve, 300));
+      
+      // 토스페이먼츠 인스턴스 생성
+      const tossPayments = TossPayments(PAYMENT_CONFIG.clientKey);
+      
+      // PaymentWidget 인스턴스 생성 (매번 새로운 customerKey 사용)
+      paymentWidget = tossPayments.widgets({
+        customerKey: `customer_<%= current_user.id %>_${Date.now()}`,
+      });
+      
+      console.log("PaymentWidget instance created");
+      
+      // 결제 금액 설정
+      await paymentWidget.setAmount({
+        currency: "KRW",
+        value: PAYMENT_CONFIG.amount
+      });
+      
+      console.log("Payment amount set:", PAYMENT_CONFIG.amount);
+      
+      // 결제 수단 UI 렌더링
+      await paymentWidget.renderPaymentMethods({
+        selector: "#payment-widget",
+        variantKey: "DEFAULT"
+      });
+      
+      console.log("Payment methods rendered");
+      
+      // 약관 UI 렌더링
+      await paymentWidget.renderAgreement({
+        selector: "#agreement",
+        variantKey: "AGREEMENT"
+      });
+      
+      console.log("Agreement rendered");
+      console.log("Payment widget initialized successfully");
+      return true;
+      
+    } catch (error) {
+      console.error("Payment widget initialization failed:", error);
+      console.error("Error details:", {
+        message: error.message,
+        stack: error.stack,
+        tossPaymentsLoaded: checkTossPaymentsLoaded(),
+        domElementsExist: checkElements()
+      });
+      
+      showToastMessage("결제 시스템 로드에 실패했습니다. 페이지를 새로고침해주세요.", "alert");
+      return false;
+    }
+  }
+  
+  // 결제 버튼 이벤트 설정
+  function setupPaymentButton() {
+    if (!paymentButton) {
+      console.warn("Payment button not found");
+      return;
+    }
+    
+    // 기존 이벤트 리스너 제거
+    const newButton = paymentButton.cloneNode(true);
+    paymentButton.parentNode.replaceChild(newButton, paymentButton);
+    paymentButton = newButton;
+    
+    paymentButton.addEventListener("click", async (e) => {
+      e.preventDefault();
+      
+      // 중복 실행 방지
+      if (isPaymentProcessing) {
+        console.log("Payment already in progress");
+        return;
+      }
+      
+      if (!paymentWidget) {
+        showToastMessage("결제 시스템이 아직 준비되지 않았습니다.", "alert");
+        return;
+      }
+      
+      isPaymentProcessing = true;
+      
+      try {
+        // 버튼 상태 변경
+        paymentButton.disabled = true;
+        paymentButton.textContent = "결제 진행 중...";
+        
+        console.log("Starting payment request...");
+        
+        // 결제 요청
+        await paymentWidget.requestPayment({
+          orderId: PAYMENT_CONFIG.orderId,
+          orderName: PAYMENT_CONFIG.orderName,
+          customerName: PAYMENT_CONFIG.customerName,
+          customerEmail: PAYMENT_CONFIG.customerEmail,
+          successUrl: window.location.origin + "/payments/success",
+          failUrl: window.location.origin + "/payments/fail"
+        });
+        
+      } catch (error) {
+        console.error("Payment request failed:", error);
+        
+        // 버튼 상태 복원
+        paymentButton.disabled = false;
+        paymentButton.textContent = `₩${PAYMENT_CONFIG.amount.toLocaleString()} 결제하기`;
+        
+        const errorMessage = error.message || "결제 요청 중 오류가 발생했습니다.";
+        showToastMessage(errorMessage, "alert");
+      } finally {
+        // 일정 시간 후 중복 방지 플래그 해제 (결제창이 취소되는 경우 대비)
+        setTimeout(() => {
+          isPaymentProcessing = false;
+        }, 3000);
+      }
+    });
+  }
+  
+  // 전체 초기화 프로세스
+  async function initialize() {
+    // 중복 실행 방지
+    if (isInitialized || isInitializing) {
+      console.log("Payment widget already initialized or initializing");
+      return;
+    }
+    
+    isInitializing = true;
+    console.log("Initializing payment widget...");
+    
+    try {
+      // DOM 요소 확인 (최대 5초 대기)
+      let attempts = 0;
+      const maxAttempts = 50;
+      
+      while (!checkElements() && attempts < maxAttempts) {
+        await new Promise(resolve => setTimeout(resolve, 100));
+        attempts++;
+      }
+      
+      if (!checkElements()) {
+        console.error("Payment widget containers not found after waiting");
+        isInitializing = false;
+        return;
+      }
+      
+      console.log("DOM elements found");
+      
+      // 버튼 참조 저장
+      paymentButton = document.getElementById("payment-button");
+      
+      if (!paymentButton) {
+        console.error("Payment button not found");
+        isInitializing = false;
+        return;
+      }
+      
+      // 초기 버튼 상태
+      paymentButton.disabled = true;
+      paymentButton.textContent = "결제 시스템 로딩 중...";
+      
+      // 결제 위젯 초기화
+      const success = await initializePaymentWidget();
+      
+      if (success) {
+        // 버튼 활성화
+        paymentButton.disabled = false;
+        paymentButton.textContent = `₩${PAYMENT_CONFIG.amount.toLocaleString()} 결제하기`;
+        
+        // 버튼 이벤트 설정
+        setupPaymentButton();
+        
+        isInitialized = true;
+        console.log("Payment initialization completed successfully");
+      } else {
+        if (paymentButton) {
+          paymentButton.textContent = "결제 위젯 로드 실패";
+        }
+        console.error("Payment initialization failed");
+      }
+    } catch (error) {
+      console.error("Initialize function failed:", error);
+      if (paymentButton) {
+        paymentButton.textContent = "초기화 실패";
+      }
+    } finally {
+      isInitializing = false;
+    }
+  }
+  
+  // 정리 함수
+  function cleanup() {
+    console.log("Cleaning up payment widget");
+    
+    // 결제 진행 중 플래그 초기화
+    isPaymentProcessing = false;
+    
+    // 변수 초기화
+    paymentWidget = null;
+    paymentButton = null;
+    isInitialized = false;
+    isInitializing = false;
+    
+    console.log("Payment widget cleanup completed");
+  }
+  
+  // 이벤트 리스너 등록
+  function setupEventListeners() {
+    // 페이지 로드 시 초기화
+    document.addEventListener('DOMContentLoaded', initialize);
+    document.addEventListener('turbo:load', initialize);
+    
+    // 페이지 떠날 때 정리
+    document.addEventListener('turbo:before-cache', cleanup);
+    document.addEventListener('turbo:before-render', cleanup);
+  }
+  
+  // 즉시 실행
+  setupEventListeners();
+  
+  // 이미 DOM이 로드되었다면 즉시 초기화
+  if (document.readyState === 'loading') {
+    console.log("DOM is loading, waiting for DOMContentLoaded event");
+  } else {
+    console.log("DOM already loaded, initializing immediately");
+    initialize();
+  }
+})();
+</script>
+
+<style>
+  /* 토스페이먼츠 위젯 스타일링 */
+  #payment-widget {
+    min-height: 400px;
+  }
+  
+  #agreement {
+    min-height: 120px;
+  }
+  
+  /* 로딩 상태 스타일 */
+  .payment-loading {
+    opacity: 0.6;
+    pointer-events: none;
+  }
+  
+  .payment-loading::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 20px;
+    height: 20px;
+    margin: -10px 0 0 -10px;
+    border: 2px solid #f3f3f3;
+    border-top: 2px solid #3498db;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+  }
+  
+  @keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+</style>

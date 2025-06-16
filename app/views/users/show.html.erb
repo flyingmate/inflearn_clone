@@ -1,0 +1,295 @@
+<div class="min-h-screen bg-gray-50">
+  <!-- 프로필 헤더 -->
+  <div class="bg-white shadow">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div class="flex items-center space-x-6">
+        <!-- 프로필 이미지 -->
+        <div class="flex-shrink-0">
+          <% if @user.profile_image.present? %>
+            <img src="<%= @user.profile_image %>" alt="<%= @user.name %>" class="w-24 h-24 rounded-full object-cover border-4 border-white shadow-lg">
+          <% else %>
+            <div class="w-24 h-24 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white text-2xl font-bold">
+              <%= @user.name.first %>
+            </div>
+          <% end %>
+        </div>
+        
+        <!-- 사용자 정보 -->
+        <div class="flex-1">
+          <div class="flex items-center space-x-4">
+            <h1 class="text-3xl font-bold text-gray-900"><%= @user.name %></h1>
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium
+              <%= @user.role == 'instructor' ? 'bg-purple-100 text-purple-800' : 
+                  @user.role == 'admin' ? 'bg-red-100 text-red-800' : 
+                  'bg-blue-100 text-blue-800' %>">
+              <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                <% if @user.role == 'instructor' %>
+                  <path d="M10.394 2.08a1 1 0 00-.788 0l-7 3a1 1 0 000 1.84L5.25 8.051a.999.999 0 01.356-.257l4-1.714a1 1 0 11.788 1.84L7.667 9.088l1.94.831a1 1 0 00.787 0l7-3a1 1 0 000-1.84l-7-3zM3.31 9.397L5 10.12v4.102a8.969 8.969 0 00-1.05-.174 1 1 0 01-.89-.89 11.115 11.115 0 01.25-3.762zM9.3 16.573A9.026 9.026 0 007 14.935v-3.957l1.818.78a3 3 0 002.364 0l5.508-2.361a11.026 11.026 0 01.25 3.762 1 1 0 01-.89.89 8.968 8.968 0 00-5.35 2.524 1 1 0 01-1.4 0zM6 18a1 1 0 001-1v-2.065a8.935 8.935 0 00-2-.712V17a1 1 0 001 1z"/>
+                <% elsif @user.role == 'admin' %>
+                  <path fill-rule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                <% else %>
+                  <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/>
+                <% end %>
+              </svg>
+              <%= @user.role == 'instructor' ? '강사' : @user.role == 'admin' ? '관리자' : '학생' %>
+            </span>
+          </div>
+          <p class="text-gray-600 mt-2"><%= @user.email %></p>
+          <div class="flex items-center space-x-6 mt-4 text-sm text-gray-500">
+            <span>가입일: <%= @user.created_at.strftime('%Y년 %m월 %d일') %></span>
+            <% if @user.instructor? %>
+              <span>개설 강의: <%= @user.courses.count %>개</span>
+            <% end %>
+            <span>수강 강의: <%= @user.enrollments.count %>개</span>
+            <span>작성 리뷰: <%= @user.reviews.count %>개</span>
+          </div>
+        </div>
+        
+        <!-- 편집 버튼 -->
+        <% if current_user == @user %>
+          <div class="flex-shrink-0">
+            <%= link_to edit_user_path(@user), 
+                class: "inline-flex items-center px-4 py-2 border border-gray-300 rounded-lg shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-200" do %>
+              <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+              </svg>
+              프로필 편집
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <!-- 탭 네비게이션 -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
+    <div class="border-b border-gray-200">
+      <nav class="-mb-px flex space-x-8" aria-label="Tabs">
+        <button onclick="showTab('enrolled')" id="enrolled-tab" 
+                class="tab-button active border-blue-500 text-blue-600 whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm">
+          수강 중인 강의
+        </button>
+        <% if @user.instructor? %>
+          <button onclick="showTab('teaching')" id="teaching-tab" 
+                  class="tab-button border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm">
+            개설한 강의
+          </button>
+        <% end %>
+        <button onclick="showTab('reviews')" id="reviews-tab" 
+                class="tab-button border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm">
+          작성한 리뷰
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- 탭 콘텐츠 -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- 수강 중인 강의 탭 -->
+    <div id="enrolled-content" class="tab-content">
+      <% if @enrolled_courses.any? %>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          <% @enrolled_courses.each do |course| %>
+            <div class="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-lg transition-shadow duration-300">
+              <div class="aspect-w-16 aspect-h-9">
+                <img src="<%= course.thumbnail %>" alt="<%= course.title %>" class="w-full h-48 object-cover">
+              </div>
+              <div class="p-4">
+                <h3 class="font-semibold text-gray-900 text-sm mb-2 line-clamp-2"><%= course.title %></h3>
+                <p class="text-xs text-gray-600 mb-2">by <%= course.instructor.name %></p>
+                
+                <!-- 진행률 -->
+                <% enrollment = @user.enrollments.find_by(course: course) %>
+                <div class="mb-3">
+                  <div class="flex justify-between text-xs text-gray-600 mb-1">
+                    <span>진행률</span>
+                    <span><%= enrollment.progress %>%</span>
+                  </div>
+                  <div class="w-full bg-gray-200 rounded-full h-2">
+                    <div class="bg-blue-600 h-2 rounded-full" style="width: <%= enrollment.progress %>%"></div>
+                  </div>
+                </div>
+                
+                <div class="flex justify-between items-center">
+                  <span class="text-xs text-gray-500">
+                    <%= enrollment.status == 'completed' ? '완료' : '수강 중' %>
+                  </span>
+                  <%= link_to course_path(course), 
+                      class: "text-xs text-blue-600 hover:text-blue-800 font-medium" do %>
+                    강의 보기
+                  <% end %>
+                </div>
+              </div>
+            </div>
+          <% end %>
+        </div>
+        
+        <!-- 페이지네이션 -->
+        <div class="mt-8 flex justify-center">
+          <%= will_paginate @enrolled_courses, class: "pagination" %>
+        </div>
+      <% else %>
+        <div class="text-center py-12">
+          <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+          </svg>
+          <h3 class="mt-2 text-sm font-medium text-gray-900">수강 중인 강의가 없습니다</h3>
+          <p class="mt-1 text-sm text-gray-500">새로운 강의를 찾아보세요!</p>
+          <div class="mt-6">
+            <%= link_to root_path, 
+                class: "inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500" do %>
+              강의 둘러보기
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+
+    <!-- 개설한 강의 탭 (강사만) -->
+    <% if @user.instructor? %>
+      <div id="teaching-content" class="tab-content hidden">
+        <% if @instructor_courses.any? %>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <% @instructor_courses.each do |course| %>
+              <div class="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-lg transition-shadow duration-300">
+                <div class="aspect-w-16 aspect-h-9">
+                  <img src="<%= course.thumbnail %>" alt="<%= course.title %>" class="w-full h-48 object-cover">
+                </div>
+                <div class="p-4">
+                  <h3 class="font-semibold text-gray-900 text-sm mb-2 line-clamp-2"><%= course.title %></h3>
+                  
+                  <div class="space-y-2 text-xs text-gray-600">
+                    <div class="flex justify-between">
+                      <span>수강생</span>
+                      <span><%= course.enrollments.count %>명</span>
+                    </div>
+                    <div class="flex justify-between">
+                      <span>리뷰</span>
+                      <span><%= course.reviews.count %>개</span>
+                    </div>
+                    <div class="flex justify-between">
+                      <span>평점</span>
+                      <span>
+                        <% if course.reviews.any? %>
+                          <%= number_with_precision(course.reviews.average(:rating), precision: 1) %>★
+                        <% else %>
+                          -
+                        <% end %>
+                      </span>
+                    </div>
+                  </div>
+                  
+                  <div class="mt-4 flex justify-between items-center">
+                    <%= link_to instructor_course_path(course), 
+                        class: "text-xs text-purple-600 hover:text-purple-800 font-medium" do %>
+                      관리하기
+                    <% end %>
+                    <%= link_to course_path(course), 
+                        class: "text-xs text-blue-600 hover:text-blue-800 font-medium" do %>
+                      미리보기
+                    <% end %>
+                  </div>
+                </div>
+              </div>
+            <% end %>
+          </div>
+          
+          <!-- 페이지네이션 -->
+          <div class="mt-8 flex justify-center">
+            <%= will_paginate @instructor_courses, class: "pagination" %>
+          </div>
+        <% else %>
+          <div class="text-center py-12">
+            <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+            </svg>
+            <h3 class="mt-2 text-sm font-medium text-gray-900">개설한 강의가 없습니다</h3>
+            <p class="mt-1 text-sm text-gray-500">첫 번째 강의를 만들어보세요!</p>
+            <div class="mt-6">
+              <%= link_to new_instructor_course_path, 
+                  class: "inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-purple-600 hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500" do %>
+                강의 만들기
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+
+    <!-- 작성한 리뷰 탭 -->
+    <div id="reviews-content" class="tab-content hidden">
+      <% user_reviews = @user.reviews.includes(:course).order(created_at: :desc) %>
+      <% if user_reviews.any? %>
+        <div class="space-y-6">
+          <% user_reviews.each do |review| %>
+            <div class="bg-white rounded-xl shadow-md p-6">
+              <div class="flex items-start space-x-4">
+                <img src="<%= review.course.thumbnail %>" alt="<%= review.course.title %>" 
+                     class="w-16 h-16 rounded-lg object-cover flex-shrink-0">
+                
+                <div class="flex-1">
+                  <div class="flex items-center justify-between">
+                    <h3 class="font-semibold text-gray-900"><%= review.course.title %></h3>
+                    <span class="text-sm text-gray-500"><%= review.created_at.strftime('%Y.%m.%d') %></span>
+                  </div>
+                  
+                  <div class="flex items-center mt-2">
+                    <div class="flex items-center">
+                      <% 5.times do |i| %>
+                        <svg class="w-4 h-4 <%= i < review.rating ? 'text-yellow-400' : 'text-gray-300' %>" 
+                             fill="currentColor" viewBox="0 0 20 20">
+                          <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                        </svg>
+                      <% end %>
+                    </div>
+                    <span class="ml-2 text-sm text-gray-600"><%= review.rating %>점</span>
+                  </div>
+                  
+                  <p class="mt-3 text-gray-700"><%= review.content %></p>
+                  
+                  <div class="mt-4">
+                    <%= link_to course_path(review.course), 
+                        class: "text-sm text-blue-600 hover:text-blue-800 font-medium" do %>
+                      강의 보기 →
+                    <% end %>
+                  </div>
+                </div>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      <% else %>
+        <div class="text-center py-12">
+          <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+          </svg>
+          <h3 class="mt-2 text-sm font-medium text-gray-900">작성한 리뷰가 없습니다</h3>
+          <p class="mt-1 text-sm text-gray-500">수강한 강의에 리뷰를 남겨보세요!</p>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>
+
+<script>
+function showTab(tabName) {
+  // 모든 탭 콘텐츠 숨기기
+  document.querySelectorAll('.tab-content').forEach(content => {
+    content.classList.add('hidden');
+  });
+  
+  // 모든 탭 버튼 비활성화
+  document.querySelectorAll('.tab-button').forEach(button => {
+    button.classList.remove('active', 'border-blue-500', 'text-blue-600');
+    button.classList.add('border-transparent', 'text-gray-500');
+  });
+  
+  // 선택된 탭 콘텐츠 보이기
+  document.getElementById(tabName + '-content').classList.remove('hidden');
+  
+  // 선택된 탭 버튼 활성화
+  const activeButton = document.getElementById(tabName + '-tab');
+  activeButton.classList.add('active', 'border-blue-500', 'text-blue-600');
+  activeButton.classList.remove('border-transparent', 'text-gray-500');
+}
+</script>

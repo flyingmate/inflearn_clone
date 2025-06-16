@@ -1,0 +1,537 @@
+<% content_for :title, "#{@course.title} - 인프런 클론" %>
+
+<div class="bg-white">
+  <!-- 강의 헤더 정보 -->
+  <div class="bg-gradient-to-r from-gray-900 to-gray-800 text-white py-8">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row gap-6">
+        <!-- 강의 썸네일 -->
+        <div class="w-full md:w-2/5 lg:w-1/3">
+          <div class="rounded-lg overflow-hidden shadow-md border border-gray-700 bg-gray-800">
+            <% if @course.thumbnail.present? %>
+              <img 
+                src="<%= @course.thumbnail %>" 
+                alt="<%= @course.title %>" 
+                class="w-full aspect-video object-cover"
+                onerror="this.onerror=null; this.src='https://placehold.co/640x360/1f2937/ffffff?text=Course+Image';"
+              >
+            <% else %>
+              <div class="w-full aspect-video bg-gray-700 flex items-center justify-center">
+                <span class="text-gray-400 text-sm">이미지 없음</span>
+              </div>
+            <% end %>
+          </div>
+        </div>
+        
+        <!-- 강의 정보 -->
+        <div class="w-full md:w-3/5 lg:w-2/3">
+          <div class="flex flex-wrap gap-2 mb-3">
+            <span class="bg-green-600 bg-opacity-90 text-white px-2.5 py-0.5 rounded-full text-xs font-medium"><%= @course.category %></span>
+            <span class="bg-gray-700 text-white px-2.5 py-0.5 rounded-full text-xs font-medium">
+              <%= @course.level == 'beginner' ? '입문' : (@course.level == 'intermediate' ? '중급' : '고급') %>
+            </span>
+          </div>
+          
+          <h1 class="text-3xl md:text-4xl font-bold mb-4 leading-tight"><%= @course.title %></h1>
+          
+          <div class="flex items-center mb-6">
+            <% avg_rating = @course.average_rating %>
+            <div class="flex text-yellow-400">
+              <% 5.times do |i| %>
+                <% if avg_rating >= i + 1 %>
+                  <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"></path></svg>
+                <% elsif avg_rating > i && avg_rating < i + 1 %>
+                  <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M22 9.24l-7.19-.62L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27 18.18 21l-1.63-7.03L22 9.24zM12 15.4V6.1l1.71 4.04 4.38.38-3.32 2.88 1 4.28L12 15.4z"></path></svg>
+                <% else %>
+                  <svg class="w-5 h-5 fill-current text-gray-600" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"></path></svg>
+                <% end %>
+              <% end %>
+            </div>
+            <span class="ml-2 text-yellow-400 font-medium"><%= avg_rating.round(1) %></span>
+            <span class="ml-2 text-gray-300">(<%= @course.reviews.count %>개 평가)</span>
+            <span class="ml-4 text-gray-300 flex items-center"><svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg><%= @course.total_students %>명</span>
+          </div>
+          
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+            <div class="flex items-center">
+              <div class="w-10 h-10 rounded-full bg-gray-700 flex items-center justify-center mr-3">
+                <svg class="w-5 h-5 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+              </div>
+              <div>
+                <p class="text-sm text-gray-400">강사</p>
+                <p class="text-white font-medium"><%= @course.instructor.name %></p>
+              </div>
+            </div>
+            <div class="flex items-center">
+              <div class="w-10 h-10 rounded-full bg-gray-700 flex items-center justify-center mr-3">
+                <svg class="w-5 h-5 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+              </div>
+              <div>
+                <p class="text-sm text-gray-400">강의 시간</p>
+                <p class="text-white font-medium"><%= @course.duration || 0 %>시간</p>
+              </div>
+            </div>
+          </div>
+          
+          <div class="flex items-center mb-6">
+            <% if @enrolled %>
+              <a href="<%= course_lesson_path(@course, @course.lessons.first) if @course.lessons.any? %>" class="bg-green-600 hover:bg-green-700 text-white font-medium px-6 py-3 rounded-lg shadow-lg hover:shadow-xl transition-all duration-200 inline-flex items-center">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                강의 학습하기
+              </a>
+            <% elsif @in_cart %>
+              <div class="flex items-center space-x-4">
+                <div class="bg-gray-700 text-white px-4 py-2 rounded-lg inline-flex items-center">
+                  <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                  장바구니에 추가됨
+                </div>
+                <a href="<%= cart_path %>" class="bg-green-600 hover:bg-green-700 text-white font-medium px-6 py-3 rounded-lg shadow-lg hover:shadow-xl transition-all duration-200 inline-flex items-center">
+                  <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                  장바구니로 이동
+                </a>
+              </div>
+            <% else %>
+              <div class="flex flex-col sm:flex-row sm:items-center sm:space-x-4">
+                <div class="mb-4 sm:mb-0">
+                  <% if @course.price == 0 %>
+                    <span class="text-3xl font-bold text-white">무료</span>
+                  <% else %>
+                    <span class="text-3xl font-bold text-white">₩<%= number_with_delimiter(@course.price) %></span>
+                  <% end %>
+                </div>
+                <%= button_to cart_items_path(course_id: @course.id), method: :post, class: "bg-green-600 hover:bg-green-700 text-white font-medium px-6 py-3 rounded-lg shadow-lg hover:shadow-xl transition-all duration-200 inline-flex items-center w-full sm:w-auto justify-center" do %>
+                  <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                  장바구니에 담기
+                <% end %>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- 강의 내용 탭 -->
+  <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="border-b border-gray-200 mb-8">
+      <div class="flex flex-wrap -mb-px text-sm font-medium">
+        <button onclick="showTab('description')" id="tab-description" class="mr-8 py-4 border-b-2 border-green-600 text-green-600 font-semibold">
+          강의 소개
+        </button>
+        <button onclick="showTab('curriculum')" id="tab-curriculum" class="mr-8 py-4 border-b-2 border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300">
+          커리큐럼
+        </button>
+        <button onclick="showTab('reviews')" id="tab-reviews" class="mr-8 py-4 border-b-2 border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300">
+          수강평
+        </button>
+      </div>
+    </div>
+    
+    <!-- 강의 소개 -->
+    <div id="description" class="tab-content mb-16">
+      <div class="flex items-center mb-6">
+        <div class="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center mr-3">
+          <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+        </div>
+        <h2 class="text-2xl font-bold">강의 소개</h2>
+      </div>
+      
+      <div class="prose max-w-none bg-white rounded-xl p-6 shadow-sm border border-gray-100">
+        <%= simple_format(@course.description) %>
+      </div>
+    </div>
+    
+    <!-- 커리큘럼 -->
+    <div id="curriculum" class="tab-content mb-16 hidden">
+      <div class="flex items-center mb-6">
+        <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center mr-3">
+          <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+        </div>
+        <h2 class="text-2xl font-bold">커리큐럼</h2>
+      </div>
+      
+      <% if @course.lessons.any? %>
+        <div class="bg-white rounded-xl overflow-hidden shadow-sm border border-gray-100 divide-y divide-gray-100">
+          <% @course.lessons.each_with_index do |lesson, index| %>
+            <div class="p-4 hover:bg-gray-50 transition-colors duration-150">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center">
+                  <div class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center mr-3 text-gray-500 font-medium">
+                    <%= index + 1 %>
+                  </div>
+                  <div>
+                    <h3 class="font-medium text-gray-900"><%= lesson.title %></h3>
+                    <% if lesson.video_url.present? %>
+                      <p class="text-sm text-gray-500 mt-1 flex items-center">
+                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        동영상 강의
+                      </p>
+                    <% end %>
+                  </div>
+                </div>
+                <% if @enrolled %>
+                  <a href="<%= course_lesson_path(@course, lesson) %>" class="text-green-600 hover:text-green-700 font-medium flex items-center">
+                    <span class="mr-1">학습하기</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                  </a>
+                <% else %>
+                  <span class="text-gray-400 flex items-center">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                  </span>
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      <% else %>
+        <div class="bg-gray-50 p-8 rounded-xl text-center border border-gray-200">
+          <svg class="w-12 h-12 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+          <p class="text-gray-500 text-lg">등록된 강의가 없습니다.</p>
+        </div>
+      <% end %>
+    </div>
+    
+    <!-- 수강평 -->
+    <div id="reviews" class="mb-12 hidden">
+      <div class="flex items-center mb-6">
+        <div class="w-10 h-10 rounded-full bg-yellow-100 flex items-center justify-center mr-3">
+          <svg class="w-6 h-6 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"></path></svg>
+        </div>
+        <h2 class="text-2xl font-bold">수강평</h2>
+      </div>
+      
+      <% if @enrolled && !current_user.reviews.exists?(course: @course) %>
+        <!-- 리뷰 작성 폼 -->
+        <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-100 mb-8">
+          <h3 class="text-lg font-semibold mb-4 flex items-center">
+            <svg class="w-5 h-5 mr-2 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
+            수강평 작성
+          </h3>
+          <%= form_with(model: [@course, Review.new], url: course_reviews_path(@course), local: true, class: "review-form") do |f| %>
+            <div class="mb-6">
+              <label class="block text-gray-700 font-medium mb-3">평점</label>
+              <div class="flex items-center space-x-1" id="rating-stars">
+                <% (1..5).each do |i| %>
+                  <%= f.radio_button :rating, i, class: "hidden", id: "rating_#{i}" %>
+                  <label for="rating_<%= i %>" class="cursor-pointer text-gray-300 hover:text-yellow-400 transition-all duration-200 star-label hover:scale-110 active:scale-95" data-rating="<%= i %>" style="display: inline-block; padding: 4px;">
+                    <svg class="w-8 h-8 fill-current pointer-events-none" viewBox="0 0 24 24">
+                      <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"></path>
+                    </svg>
+                  </label>
+                <% end %>
+              </div>
+              <p class="text-sm text-gray-500 mt-2">별점을 선택해주세요</p>
+            </div>
+            
+            <div class="mb-6">
+              <label class="block text-gray-700 font-medium mb-3">수강평</label>
+              <%= f.text_area :content, rows: 4, class: "w-full border border-gray-300 rounded-lg p-4 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent resize-none", placeholder: "이 강의에 대한 솔직한 후기를 남겨주세요. 다른 수강생들에게 도움이 됩니다." %>
+            </div>
+            
+            <div class="flex justify-end">
+              <%= f.submit "리뷰 작성하기", id: "submit-review-btn", class: "bg-green-600 hover:bg-green-700 text-white font-medium px-6 py-3 rounded-lg shadow-lg hover:shadow-xl transition-all duration-200 inline-flex items-center disabled:bg-gray-400 disabled:cursor-not-allowed" %>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+      
+      <!-- 리뷰 목록 -->
+      <% if @reviews.any? %>
+        <div class="space-y-6">
+          <% @reviews.each do |review| %>
+            <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
+              <div class="flex items-start justify-between mb-4">
+                <div class="flex items-center">
+                  <% if review.user.profile_image.present? %>
+                    <img src="<%= review.user.profile_image %>" alt="<%= review.user.name %>" class="w-12 h-12 rounded-full mr-4 object-cover">
+                  <% else %>
+                    <div class="w-12 h-12 rounded-full bg-gradient-to-br from-green-400 to-green-600 flex items-center justify-center text-white font-semibold mr-4">
+                      <%= review.user.name[0].upcase %>
+                    </div>
+                  <% end %>
+                  <div>
+                    <p class="font-semibold text-gray-900"><%= review.user.name %></p>
+                    <div class="flex items-center mt-1">
+                      <div class="flex text-yellow-400 mr-2">
+                        <% review.rating.times do %>
+                          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"></path></svg>
+                        <% end %>
+                        <% (5 - review.rating).times do %>
+                          <svg class="w-4 h-4 fill-current text-gray-300" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"></path></svg>
+                        <% end %>
+                      </div>
+                      <span class="text-sm text-gray-500"><%= time_ago_in_words(review.created_at) %> 전</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <p class="text-gray-700 leading-relaxed"><%= simple_format(review.content) %></p>
+            </div>
+          <% end %>
+        </div>
+        
+        <!-- 페이지네이션 -->
+        <% if @reviews.respond_to?(:total_pages) && @reviews.total_pages > 1 %>
+          <div class="mt-8 flex justify-center">
+            <%= will_paginate @reviews, class: 'pagination flex space-x-1', previous_label: '&laquo; 이전', next_label: '다음 &raquo;' %>
+          </div>
+        <% end %>
+      <% else %>
+        <div class="bg-gray-50 p-12 rounded-xl text-center border border-gray-200">
+          <svg class="w-16 h-16 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
+          <p class="text-gray-500 text-lg">아직 수강평이 없습니다.</p>
+          <p class="text-gray-400 text-sm mt-2">첫 번째 리뷰를 작성해보세요!</p>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>
+
+<script>
+  // 탭 전환 기능
+  function showTab(tabName) {
+    // 모든 탭 콘텐츠 숨기기
+    const tabContents = document.querySelectorAll('.tab-content');
+    tabContents.forEach(content => {
+      content.classList.add('hidden');
+    });
+    
+    // 모든 탭 버튼 비활성화
+    const tabButtons = document.querySelectorAll('[id^="tab-"]');
+    tabButtons.forEach(button => {
+      button.classList.remove('border-green-600', 'text-green-600', 'font-semibold');
+      button.classList.add('border-transparent', 'text-gray-500');
+    });
+    
+    // 선택된 탭 콘텐츠 보이기
+    document.getElementById(tabName).classList.remove('hidden');
+    
+    // 선택된 탭 버튼 활성화
+    const activeButton = document.getElementById(`tab-${tabName}`);
+    activeButton.classList.remove('border-transparent', 'text-gray-500');
+    activeButton.classList.add('border-green-600', 'text-green-600', 'font-semibold');
+  }
+  
+  // 별점 선택 기능 - Turbo 호환
+  function initializeStarRating() {
+    const ratingContainer = document.getElementById('rating-stars');
+    if (!ratingContainer) return;
+    
+    const stars = document.querySelectorAll('.star-label');
+    console.log('별점 기능 초기화됨. 별 개수:', stars.length); // 디버깅용
+    
+    // 기존 이벤트 리스너 제거 (중복 방지)
+    const existingHandler = ratingContainer.getAttribute('data-initialized');
+    if (existingHandler === 'true') {
+      console.log('이미 초기화된 별점 컨테이너입니다.');
+      return;
+    }
+    
+    // 초기화 마크
+    ratingContainer.setAttribute('data-initialized', 'true');
+    
+    // 이벤트 위임을 사용한 클릭 이벤트 처리
+    ratingContainer.addEventListener('click', function(e) {
+      const starLabel = e.target.closest('.star-label');
+      if (!starLabel) return;
+      
+      e.preventDefault();
+      e.stopPropagation();
+      
+      const rating = parseInt(starLabel.dataset.rating);
+      console.log('별점 클릭:', rating); // 디버깅용
+      
+      // 라디오 버튼 체크
+      const radioButton = document.getElementById(`rating_${rating}`);
+      if (radioButton) {
+        radioButton.checked = true;
+        console.log('라디오 버튼 체크됨:', radioButton.checked); // 디버깅용
+      }
+      
+      // 별점 하이라이트
+      highlightStars(rating, true);
+      
+      // 선택된 별점 표시 메시지 업데이트
+      updateRatingMessage(rating);
+      
+      // 폼 유효성 검사 실행
+      if (window.validateReviewForm) {
+        window.validateReviewForm();
+      }
+    });
+    
+    // 호버 이벤트 처리 (이벤트 위임)
+    ratingContainer.addEventListener('mouseover', function(e) {
+      const starLabel = e.target.closest('.star-label');
+      if (!starLabel) return;
+      
+      const rating = parseInt(starLabel.dataset.rating);
+      console.log('별점 호버:', rating); // 디버깅용
+      highlightStars(rating);
+    });
+    
+    ratingContainer.addEventListener('mouseleave', function() {
+      const checkedRating = document.querySelector('input[name="review[rating]"]:checked');
+      if (checkedRating) {
+        const rating = parseInt(checkedRating.value);
+        highlightStars(rating, true);
+        updateRatingMessage(rating);
+      } else {
+        highlightStars(0);
+        updateRatingMessage(0);
+      }
+    });
+
+    
+    // 별점 하이라이트 함수
+    function highlightStars(rating, permanent = false) {
+      stars.forEach((star, index) => {
+        const starRating = index + 1;
+        const svg = star.querySelector('svg');
+        
+        if (starRating <= rating) {
+          star.classList.remove('text-gray-300');
+          star.classList.add('text-yellow-400');
+          if (svg) {
+            svg.classList.remove('text-gray-300');
+            svg.classList.add('text-yellow-400');
+          }
+        } else {
+          star.classList.remove('text-yellow-400');
+          star.classList.add('text-gray-300');
+          if (svg) {
+            svg.classList.remove('text-yellow-400');
+            svg.classList.add('text-gray-300');
+          }
+        }
+      });
+    }
+    
+    // 선택된 별점 메시지 업데이트
+    function updateRatingMessage(rating) {
+      const messageElement = ratingContainer ? ratingContainer.nextElementSibling : null;
+      if (messageElement && messageElement.tagName === 'P') {
+        if (rating > 0) {
+          const ratingTexts = {
+            1: '★ 매우 불만족',
+            2: '★★ 불만족', 
+            3: '★★★ 보통',
+            4: '★★★★ 만족',
+            5: '★★★★★ 매우 만족'
+          };
+          messageElement.textContent = ratingTexts[rating] || '별점을 선택해주세요';
+          messageElement.classList.remove('text-gray-500');
+          messageElement.classList.add('text-yellow-600', 'font-medium');
+        } else {
+          messageElement.textContent = '별점을 선택해주세요';
+          messageElement.classList.remove('text-yellow-600', 'font-medium');
+          messageElement.classList.add('text-gray-500');
+        }
+      }
+    }
+    
+    // 초기 상태 확인
+    const initialChecked = document.querySelector('input[name="review[rating]"]:checked');
+    if (initialChecked) {
+      const rating = parseInt(initialChecked.value);
+      highlightStars(rating, true);
+      updateRatingMessage(rating);
+    }
+    
+    // 리뷰 폼 제출 시 별점 체크
+    const reviewForm = document.querySelector('.review-form');
+    const submitBtn = document.getElementById('submit-review-btn');
+    
+    if (reviewForm && submitBtn) {
+      reviewForm.addEventListener('submit', function(e) {
+        const selectedRating = document.querySelector('input[name="review[rating]"]:checked');
+        const contentField = document.querySelector('textarea[name="review[content]"]');
+        
+        if (!selectedRating) {
+          e.preventDefault();
+          alert('별점을 선택해주세요.');
+          return false;
+        }
+        
+        if (!contentField || contentField.value.trim() === '') {
+          e.preventDefault();
+          alert('수강평을 작성해주세요.');
+          contentField?.focus();
+          return false;
+        }
+        
+        // 제출 중 버튼 비활성화
+        submitBtn.disabled = true;
+        submitBtn.textContent = '작성 중...';
+      });
+      
+      // 입력 필드 모니터링으로 실시간 유효성 검사
+      const contentField = document.querySelector('textarea[name="review[content]"]');
+      
+      function validateForm() {
+        const selectedRating = document.querySelector('input[name="review[rating]"]:checked');
+        const hasContent = contentField && contentField.value.trim() !== '';
+        
+        if (selectedRating && hasContent) {
+          submitBtn.disabled = false;
+          submitBtn.classList.remove('bg-gray-400', 'cursor-not-allowed');
+          submitBtn.classList.add('bg-green-600', 'hover:bg-green-700');
+        } else {
+          submitBtn.disabled = true;
+          submitBtn.classList.remove('bg-green-600', 'hover:bg-green-700');
+          submitBtn.classList.add('bg-gray-400', 'cursor-not-allowed');
+        }
+      }
+      
+      // 초기 유효성 검사
+      validateForm();
+      
+            // 폼 유효성 검사를 전역에서 접근 가능하도록 설정
+      window.validateReviewForm = validateForm;
+      
+      // 초기 유효성 검사
+      validateForm();
+      
+      // 텍스트 입력 시 유효성 검사
+      if (contentField) {
+        contentField.addEventListener('input', validateForm);
+        contentField.addEventListener('blur', validateForm);
+      }
+    }
+  }
+  
+  // 메인 초기화 함수
+  function initializePage() {
+    initializeStarRating();
+    
+    // URL 해시에 따라 탭 자동 열기
+    function checkHashAndOpenTab() {
+      const hash = window.location.hash;
+      if (hash === '#reviews') {
+        showTab('reviews');
+      }
+    }
+    
+    // 페이지 로드 시 해시 확인
+    checkHashAndOpenTab();
+    
+    // 해시 변경 시 탭 열기 (한 번만 바인딩)
+    if (!window.hashChangeListenerBound) {
+      window.addEventListener('hashchange', checkHashAndOpenTab);
+      window.hashChangeListenerBound = true;
+    }
+  }
+  
+  // 페이지가 떠날 때 정리
+  document.addEventListener('turbo:before-visit', function() {
+    // 기존 초기화 마크 제거
+    const ratingContainer = document.getElementById('rating-stars');
+    if (ratingContainer) {
+      ratingContainer.removeAttribute('data-initialized');
+    }
+  });
+  
+  // Turbo 이벤트와 DOMContentLoaded 모두 지원
+  document.addEventListener('turbo:load', initializePage);
+  document.addEventListener('DOMContentLoaded', initializePage);
+ </script>

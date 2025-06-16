@@ -1,0 +1,87 @@
+<div>
+  <h1 class="font-bold text-4xl"<% content_for :title, "내 강의 - 인프런 클론" %>
+
+<div class="container mx-auto py-12 px-4">
+  <h1 class="text-3xl font-bold mb-8">내가 수강 중인 강의</h1>
+  
+  <% if @enrollments.any? %>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+      <% @enrollments.each do |enrollment| %>
+        <div class="bg-white rounded-lg shadow-md overflow-hidden flex flex-col">
+          <!-- 강의 썸네일 -->
+          <div class="relative">
+            <% if enrollment.course.thumbnail.present? %>
+              <img src="<%= enrollment.course.thumbnail %>" alt="<%= enrollment.course.title %>" class="w-full h-48 object-cover">
+            <% else %>
+              <div class="w-full h-48 bg-gray-200 flex items-center justify-center">
+                <span class="text-gray-500">이미지 없음</span>
+              </div>
+            <% end %>
+            
+            <!-- 진도률 -->
+            <div class="absolute bottom-0 left-0 right-0 bg-gray-900 bg-opacity-75 text-white text-xs p-2">
+              <div class="flex items-center justify-between">
+                <span>진도율: <%= enrollment.progress %>%</span>
+                <span><%= enrollment.status == 'completed' ? '완료됨' : '진행 중' %></span>
+              </div>
+              <div class="w-full bg-gray-300 rounded-full h-1.5 mt-1">
+                <div class="bg-green-500 h-1.5 rounded-full" style="width: <%= enrollment.progress %>%"></div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- 강의 정보 -->
+          <div class="p-4 flex-grow">
+            <h3 class="font-medium text-lg mb-2"><%= enrollment.course.title %></h3>
+            <p class="text-gray-600 text-sm mb-4"><%= enrollment.course.instructor.name %></p>
+            
+            <div class="flex items-center text-sm text-gray-500 mb-2">
+              <i class="bi bi-clock mr-1"></i>
+              <span><%= enrollment.course.duration || 0 %>시간</span>
+            </div>
+            
+            <div class="flex items-center text-sm text-gray-500">
+              <i class="bi bi-book mr-1"></i>
+              <span><%= enrollment.course.lessons.count %> 강의</span>
+            </div>
+          </div>
+          
+          <!-- 버튼 -->
+          <div class="p-4 border-t border-gray-200">
+            <% if enrollment.course.lessons.any? %>
+              <% if enrollment.status == 'completed' %>
+                <a href="<%= course_lesson_path(enrollment.course, enrollment.course.lessons.first) %>" class="block w-full bg-green-100 text-green-700 text-center py-2 rounded-md hover:bg-green-200 transition">
+                  다시 학습하기
+                </a>
+              <% else %>
+                <a href="<%= course_lesson_path(enrollment.course, enrollment.course.lessons.first) %>" class="block w-full bg-green-500 text-white text-center py-2 rounded-md hover:bg-green-600 transition">
+                  학습 계속하기
+                </a>
+              <% end %>
+            <% else %>
+              <div class="block w-full bg-gray-100 text-gray-500 text-center py-2 rounded-md">
+                강의 준비 중
+              </div>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+    
+    <!-- 페이지네이션 -->
+    <div class="mt-8 flex justify-center">
+      <%= will_paginate @enrollments, class: 'pagination', previous_label: '&laquo; 이전', next_label: '다음 &raquo;' %>
+    </div>
+  <% else %>
+    <div class="bg-white rounded-lg shadow-md p-12 text-center">
+      <div class="mb-6 text-gray-400">
+        <i class="bi bi-journal-text text-6xl"></i>
+      </div>
+      <h2 class="text-2xl font-medium text-gray-700 mb-4">수강 중인 강의가 없습니다</h2>
+      <p class="text-gray-500 mb-8">지금 바로 강의를 수강해보세요!</p>
+      <a href="<%= root_path %>" class="bg-green-500 text-white px-6 py-3 rounded-md hover:bg-green-600 transition inline-block">
+        강의 둘러보기
+      </a>
+    </div>
+  <% end %>
+</div></div>

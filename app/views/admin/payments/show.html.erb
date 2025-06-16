@@ -1,0 +1,214 @@
+<div class="flex items-center justify-between mb-6">
+  <div class="flex items-center space-x-4">
+    <div class="h-16 w-16 rounded-lg bg-muted flex items-center justify-center">
+      <svg class="h-8 w-8 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path>
+      </svg>
+    </div>
+    <div>
+      <h1 class="text-3xl font-bold tracking-tight">결제 상세</h1>
+      <p class="text-muted-foreground">결제 ID: <%= @payment.id %></p>
+    </div>
+  </div>
+  <div class="flex items-center space-x-2">
+    <%= link_to admin_payments_path, class: "inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2" do %>
+      <svg class="h-4 w-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+      </svg>
+      목록으로
+    <% end %>
+  </div>
+</div>
+
+<div class="grid gap-6 md:grid-cols-3">
+  <!-- 결제 정보 -->
+  <div class="md:col-span-2 space-y-6">
+    <div class="rounded-lg border bg-card text-card-foreground shadow-sm">
+      <div class="flex flex-col space-y-1.5 p-6">
+        <h3 class="text-2xl font-semibold leading-none tracking-tight">결제 정보</h3>
+        <p class="text-sm text-muted-foreground">결제의 상세 정보입니다</p>
+      </div>
+      <div class="p-6 pt-0">
+        <div class="space-y-4">
+          <div class="flex items-center space-x-4">
+            <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-muted">
+              <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 4V2a1 1 0 011-1h4a1 1 0 011 1v2m-5 3h4m-4 0a2 2 0 00-2 2v6a2 2 0 002 2h8a2 2 0 002-2V9a2 2 0 00-2-2h-4m-5 0V7a1 1 0 011-1h4a1 1 0 011 1v0"></path>
+              </svg>
+            </div>
+            <div>
+              <p class="text-sm font-medium leading-none">결제 ID</p>
+              <p class="text-sm text-muted-foreground">#<%= @payment.id %></p>
+            </div>
+          </div>
+          
+          <div class="flex items-center space-x-4">
+            <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-muted">
+              <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+              </svg>
+            </div>
+            <div>
+              <p class="text-sm font-medium leading-none">총 결제 금액</p>
+              <p class="text-2xl font-bold text-green-600">₩<%= number_with_delimiter(@payment.amount) %></p>
+            </div>
+          </div>
+          
+          <div class="flex items-center space-x-4">
+            <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-muted">
+              <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+              </svg>
+            </div>
+            <div>
+              <p class="text-sm font-medium leading-none">결제 상태</p>
+              <div class="mt-1">
+                <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium 
+                  <%= @payment.status == 'approved' ? 'bg-green-100 text-green-800' : 
+                      @payment.status == 'pending' ? 'bg-yellow-100 text-yellow-800' : 
+                      'bg-red-100 text-red-800' %>">
+                  <% if @payment.status == 'approved' %>
+                    <svg class="mr-1 h-3 w-3" fill="currentColor" viewBox="0 0 20 20">
+                      <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                    </svg>
+                  <% elsif @payment.status == 'pending' %>
+                    <svg class="mr-1 h-3 w-3" fill="currentColor" viewBox="0 0 20 20">
+                      <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"></path>
+                    </svg>
+                  <% else %>
+                    <svg class="mr-1 h-3 w-3" fill="currentColor" viewBox="0 0 20 20">
+                      <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path>
+                    </svg>
+                  <% end %>
+                  <%= @payment.status %>
+                </span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="flex items-center space-x-4">
+            <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-muted">
+              <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3a2 2 0 012-2h4a2 2 0 012 2v4m0 0V7a2 2 0 01-2 2H10a2 2 0 01-2-2V7m0 0a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V9a2 2 0 00-2-2V7"></path>
+              </svg>
+            </div>
+            <div>
+              <p class="text-sm font-medium leading-none">결제일</p>
+              <p class="text-sm text-muted-foreground"><%= @payment.created_at.strftime("%Y년 %m월 %d일 %H:%M") %></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 구매자 정보 -->
+    <div class="rounded-lg border bg-card text-card-foreground shadow-sm">
+      <div class="flex flex-col space-y-1.5 p-6">
+        <h3 class="text-2xl font-semibold leading-none tracking-tight">구매자 정보</h3>
+        <p class="text-sm text-muted-foreground">결제를 진행한 사용자입니다</p>
+      </div>
+      <div class="p-6 pt-0">
+        <div class="flex items-center justify-between p-4 border rounded-lg">
+          <div class="flex items-center space-x-4">
+            <div class="h-12 w-12 rounded-full bg-muted flex items-center justify-center">
+              <span class="text-sm font-medium"><%= @payment.user.name.first %></span>
+            </div>
+            <div>
+              <div class="font-medium"><%= @payment.user.name %></div>
+              <div class="text-sm text-muted-foreground"><%= @payment.user.email %></div>
+              <div class="mt-1">
+                <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-green-100 text-green-800">
+                  <%= @payment.user.role %>
+                </span>
+              </div>
+            </div>
+          </div>
+          <%= link_to admin_user_path(@payment.user), class: "inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-8 px-3" do %>
+            사용자 보기
+          <% end %>
+        </div>
+      </div>
+    </div>
+
+    <!-- 구매한 강의 목록 -->
+    <div class="rounded-lg border bg-card text-card-foreground shadow-sm">
+      <div class="flex flex-col space-y-1.5 p-6">
+        <h3 class="text-2xl font-semibold leading-none tracking-tight">구매한 강의</h3>
+        <p class="text-sm text-muted-foreground">이 결제로 구매한 강의 목록입니다</p>
+      </div>
+      <div class="p-6 pt-0">
+        <div class="space-y-3">
+          <% @payment.courses.each do |course| %>
+            <div class="flex items-center justify-between p-4 border rounded-lg">
+              <div class="flex items-center space-x-4">
+                <div class="h-12 w-12 rounded-lg bg-muted flex items-center justify-center">
+                  <svg class="h-6 w-6 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                  </svg>
+                </div>
+                <div>
+                  <div class="font-medium"><%= course.title %></div>
+                  <div class="text-sm text-muted-foreground">강사: <%= course.instructor.name %></div>
+                  <div class="text-sm text-muted-foreground">가격: ₩<%= number_with_delimiter(course.price) %></div>
+                </div>
+              </div>
+              <%= link_to admin_course_path(course), class: "inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-8 px-3" do %>
+                강의 보기
+              <% end %>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 사이드바 -->
+  <div class="space-y-6">
+    <!-- 결제 요약 -->
+    <div class="rounded-lg border bg-card text-card-foreground shadow-sm">
+      <div class="flex flex-col space-y-1.5 p-6">
+        <h3 class="text-lg font-semibold leading-none tracking-tight">결제 요약</h3>
+      </div>
+      <div class="p-6 pt-0">
+        <div class="space-y-3">
+          <div class="flex justify-between">
+            <span class="text-sm">강의 수</span>
+            <span class="text-sm font-medium"><%= @payment.total_courses %>개</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-sm">결제 상태</span>
+            <span class="text-sm font-medium 
+              <%= @payment.status == 'approved' ? 'text-green-600' : 
+                  @payment.status == 'pending' ? 'text-yellow-600' : 
+                  'text-red-600' %>">
+              <%= @payment.status %>
+            </span>
+          </div>
+          <hr>
+          <div class="flex justify-between">
+            <span class="font-medium">총 금액</span>
+            <span class="font-bold text-lg">₩<%= number_with_delimiter(@payment.amount) %></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 위험 구역 -->
+    <div class="rounded-lg border border-red-200 bg-red-50 text-card-foreground shadow-sm">
+      <div class="flex flex-col space-y-1.5 p-6">
+        <h3 class="text-lg font-semibold leading-none tracking-tight text-red-800">위험 구역</h3>
+        <p class="text-sm text-red-600">신중하게 실행하세요</p>
+      </div>
+      <div class="p-6 pt-0">
+        <%= button_to admin_payment_path(@payment), method: :delete, 
+                      data: { confirm: "정말 이 결제 정보를 삭제하시겠습니까? 관련된 모든 데이터가 삭제됩니다." }, 
+                      class: "inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-red-600 text-white hover:bg-red-700 h-10 px-4 py-2 w-full" do %>
+          <svg class="h-4 w-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+          </svg>
+          결제 정보 삭제
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

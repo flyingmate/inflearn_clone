@@ -1,0 +1,11 @@
+class Admin::ApplicationController < ApplicationController
+  before_action :ensure_admin
+  
+  layout 'admin'
+  
+  private
+  
+  def ensure_admin
+    redirect_to root_path unless current_user&.admin?
+  end
+end

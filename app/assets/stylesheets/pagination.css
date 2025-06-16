@@ -1,0 +1,59 @@
+/* 페이지네이션 스타일 */
+.pagination {
+  display: inline-flex;
+}
+
+.pagination a,
+.pagination span.current,
+.pagination span.gap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2rem;
+  height: 2rem;
+  padding: 0 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #4b5563;
+  border: 1px solid #e5e7eb;
+  background-color: #ffffff;
+  margin-left: -1px;
+}
+
+.pagination a:first-child,
+.pagination span.current:first-child,
+.pagination span.gap:first-child {
+  border-top-left-radius: 0.375rem;
+  border-bottom-left-radius: 0.375rem;
+}
+
+.pagination a:last-child,
+.pagination span.current:last-child,
+.pagination span.gap:last-child {
+  border-top-right-radius: 0.375rem;
+  border-bottom-right-radius: 0.375rem;
+}
+
+.pagination a:hover {
+  background-color: #f3f4f6;
+  color: #111827;
+  z-index: 10;
+}
+
+.pagination span.current {
+  background-color: #f0fdf4;
+  color: #16a34a;
+  border-color: #bbf7d0;
+  z-index: 20;
+}
+
+.pagination span.gap {
+  color: #9ca3af;
+}
+
+.pagination a:focus {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25);
+  z-index: 30;
+}

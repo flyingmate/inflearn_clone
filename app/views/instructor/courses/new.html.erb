@@ -1,0 +1,95 @@
+<% content_for :title, "강의 만들기 - 인프런 클론" %>
+
+<div class="container mx-auto py-8 px-4 sm:px-6 lg:px-8">
+  <div class="max-w-3xl mx-auto bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+    <div class="bg-green-600 p-5">
+      <h2 class="text-lg font-semibold text-white text-center">새 강의 만들기</h2>
+    </div>
+    
+    <div class="p-8">
+      <%= form_with(model: [:instructor, @course], local: true) do |f| %>
+        <% if @course.errors.any? %>
+          <div class="bg-red-50 border border-red-200 text-red-600 p-3 rounded-md mb-5 text-sm">
+            <h3 class="font-medium">오류가 발생했습니다:</h3>
+            <ul class="list-disc ml-5 mt-1.5 space-y-1">
+              <% @course.errors.full_messages.each do |message| %>
+                <li><%= message %></li>
+              <% end %>
+            </ul>
+          </div>
+        <% end %>
+        
+        <div class="mb-5">
+          <%= f.label :title, "강의명", class: "block text-sm font-medium text-gray-700 mb-1" %>
+          <%= f.text_field :title, class: "w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-green-500 focus:border-green-500", placeholder: "강의명을 입력해주세요" %>
+        </div>
+        
+        <div class="mb-5">
+          <%= f.label :description, "강의 소개", class: "block text-sm font-medium text-gray-700 mb-1" %>
+          <%= f.text_area :description, rows: 6, class: "w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-green-500 focus:border-green-500", placeholder: "강의에 대한 상세한 설명을 작성해주세요" %>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
+          <div>
+            <%= f.label :price, "가격", class: "block text-sm font-medium text-gray-700 mb-1" %>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-500 text-sm">₩</span>
+              <%= f.number_field :price, class: "w-full border border-gray-300 rounded-md pl-8 pr-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-green-500 focus:border-green-500", placeholder: "0" %>
+            </div>
+          </div>
+          
+          <div>
+            <%= f.label :duration, "강의 시간 (시간)", class: "block text-sm font-medium text-gray-700 mb-1" %>
+            <%= f.number_field :duration, step: 0.1, class: "w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-green-500 focus:border-green-500", placeholder: "0" %>
+          </div>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
+          <div>
+            <%= f.label :category, "카테고리", class: "block text-sm font-medium text-gray-700 mb-1" %>
+            <%= f.select :category, 
+              [
+                ['Web 개발', 'Web 개발'], 
+                ['Mobile 개발', 'Mobile 개발'], 
+                ['Programming', 'Programming'], 
+                ['Database', 'Database'], 
+                ['DevOps', 'DevOps'], 
+                ['AI/ML', 'AI/ML'], 
+                ['Data Science', 'Data Science'], 
+                ['Game 개발', 'Game 개발'], 
+                ['디자인', '디자인'], 
+                ['마케팅', '마케팅']
+              ], 
+              { include_blank: '카테고리 선택' }, 
+              { class: "w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-green-500 focus:border-green-500" } 
+            %>
+          </div>
+          
+          <div>
+            <%= f.label :level, "레벨", class: "block text-sm font-medium text-gray-700 mb-1" %>
+            <%= f.select :level, 
+              [
+                ['입문', 'beginner'], 
+                ['중급', 'intermediate'], 
+                ['고급', 'advanced']
+              ], 
+              { include_blank: '레벨 선택' }, 
+              { class: "w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-green-500 focus:border-green-500" } 
+            %>
+          </div>
+        </div>
+        
+        <div class="mb-5">
+          <%= f.label :thumbnail, "썸네일 이미지 URL", class: "block text-sm font-medium text-gray-700 mb-1" %>
+          <%= f.text_field :thumbnail, class: "w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-green-500 focus:border-green-500", placeholder: "https://example.com/image.jpg" %>
+          <p class="text-gray-500 text-xs mt-1">이미지 URL을 입력해주세요. 추후 파일 업로드 기능이 추가될 예정입니다.</p>
+        </div>
+        
+        <div class="mt-6 flex justify-end space-x-3">
+          <a href="<%= instructor_courses_path %>" class="px-4 py-2 text-sm border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50 transition-colors duration-200">취소</a>
+          <%= f.submit "강의 만들기", class: "bg-green-600 text-white px-4 py-2 text-sm font-medium rounded-md hover:bg-green-700 transition-colors duration-200" %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

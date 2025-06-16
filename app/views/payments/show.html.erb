@@ -1,0 +1,225 @@
+<% content_for :title, "결제 내역 - 인프런 클론" %>
+
+<div class="container mx-auto py-8 px-4">
+  <div class="max-w-3xl mx-auto">
+    <!-- 헤더 -->
+    <div class="mb-8">
+      <div class="flex items-center justify-between">
+        <h1 class="text-3xl font-bold text-gray-900">결제 내역 상세</h1>
+        <div class="flex items-center space-x-2">
+          <span class="px-3 py-1 rounded-full text-sm font-medium
+            <%= @payment.approved? ? 'bg-green-100 text-green-800' : 
+                @payment.failed? ? 'bg-red-100 text-red-800' : 
+                @payment.cancelled? ? 'bg-gray-100 text-gray-800' :
+                @payment.refunded? ? 'bg-yellow-100 text-yellow-800' :
+                'bg-blue-100 text-blue-800' %>">
+            <%= case @payment.status
+                when 'approved' then '결제 완료'
+                when 'failed' then '결제 실패' 
+                when 'cancelled' then '결제 취소'
+                when 'refunded' then '환불 완료'
+                else '결제 대기'
+                end %>
+          </span>
+        </div>
+      </div>
+      
+      <nav class="mt-4">
+        <a href="<%= my_courses_path %>" class="text-green-600 hover:text-green-700 font-medium">
+          ← 내 학습으로 돌아가기
+        </a>
+      </nav>
+    </div>
+    
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <!-- 결제 정보 -->
+      <div class="lg:col-span-2">
+        <div class="bg-white rounded-lg shadow-md overflow-hidden">
+          <div class="px-6 py-4 bg-gray-50 border-b border-gray-200">
+            <h2 class="text-lg font-semibold text-gray-900">결제 정보</h2>
+          </div>
+          
+          <div class="p-6">
+            <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+              <div>
+                <dt class="font-medium text-gray-700">주문번호</dt>
+                <dd class="mt-1 text-gray-900 font-mono"><%= @payment.order_id %></dd>
+              </div>
+              
+              <div>
+                <dt class="font-medium text-gray-700">결제 금액</dt>
+                <dd class="mt-1 text-gray-900 font-semibold text-lg">₩<%= number_with_delimiter(@payment.amount) %></dd>
+              </div>
+              
+              <% if @payment.payment_method %>
+              <div>
+                <dt class="font-medium text-gray-700">결제 수단</dt>
+                <dd class="mt-1 text-gray-900"><%= @payment.payment_method %></dd>
+              </div>
+              <% end %>
+              
+              <% if @payment.card_type %>
+              <div>
+                <dt class="font-medium text-gray-700">카드 종류</dt>
+                <dd class="mt-1 text-gray-900"><%= @payment.card_type %></dd>
+              </div>
+              <% end %>
+              
+              <div>
+                <dt class="font-medium text-gray-700">주문자명</dt>
+                <dd class="mt-1 text-gray-900"><%= @payment.customer_name %></dd>
+              </div>
+              
+              <div>
+                <dt class="font-medium text-gray-700">주문자 이메일</dt>
+                <dd class="mt-1 text-gray-900"><%= @payment.customer_email %></dd>
+              </div>
+              
+              <div>
+                <dt class="font-medium text-gray-700">주문 일시</dt>
+                <dd class="mt-1 text-gray-900"><%= @payment.created_at.strftime('%Y년 %m월 %d일 %H:%M') %></dd>
+              </div>
+              
+              <% if @payment.approved_at %>
+              <div>
+                <dt class="font-medium text-gray-700">결제 완료 일시</dt>
+                <dd class="mt-1 text-gray-900"><%= @payment.approved_at.strftime('%Y년 %m월 %d일 %H:%M') %></dd>
+              </div>
+              <% end %>
+              
+              <% if @payment.payment_key %>
+              <div class="sm:col-span-2">
+                <dt class="font-medium text-gray-700">결제 키</dt>
+                <dd class="mt-1 text-gray-900 font-mono text-xs break-all"><%= @payment.payment_key %></dd>
+              </div>
+              <% end %>
+              
+              <% if @payment.failure_reason %>
+              <div class="sm:col-span-2">
+                <dt class="font-medium text-red-700">실패 사유</dt>
+                <dd class="mt-1 text-red-600"><%= @payment.failure_reason %></dd>
+              </div>
+              <% end %>
+            </dl>
+          </div>
+        </div>
+        
+        <!-- 구매한 강의 목록 -->
+        <div class="mt-8 bg-white rounded-lg shadow-md overflow-hidden">
+          <div class="px-6 py-4 bg-gray-50 border-b border-gray-200">
+            <h2 class="text-lg font-semibold text-gray-900">구매한 강의 (<%= @payment.total_courses %>개)</h2>
+          </div>
+          
+          <div class="p-6">
+            <div class="space-y-4">
+              <% @payment.courses.each do |course| %>
+                <div class="flex items-center justify-between p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
+                  <div class="flex items-center">
+                    <% if course.thumbnail.present? %>
+                      <img src="<%= course.thumbnail %>" alt="<%= course.title %>" class="w-16 h-12 object-cover rounded mr-4">
+                    <% else %>
+                      <div class="w-16 h-12 bg-gray-200 rounded flex items-center justify-center mr-4">
+                        <i class="bi bi-play-circle text-gray-500"></i>
+                      </div>
+                    <% end %>
+                    
+                    <div>
+                      <h3 class="font-medium text-gray-900">
+                        <% if @payment.approved? && current_user.enrolled_in?(course) %>
+                          <a href="<%= course_path(course) %>" class="hover:text-green-600">
+                            <%= course.title %>
+                          </a>
+                        <% else %>
+                          <%= course.title %>
+                        <% end %>
+                      </h3>
+                      <p class="text-sm text-gray-600"><%= course.instructor.name %></p>
+                      <p class="text-xs text-gray-500 mt-1">
+                        <%= course.level == 'beginner' ? '입문' : (course.level == 'intermediate' ? '중급' : '고급') %> · 
+                        <%= course.duration || 0 %>시간 · 
+                        <%= course.lessons.count %>강의
+                      </p>
+                    </div>
+                  </div>
+                  
+                  <div class="text-right">
+                    <span class="font-semibold text-green-600">
+                      <%= course.price == 0 ? '무료' : "₩#{number_with_delimiter(course.price)}" %>
+                    </span>
+                    <% if @payment.approved? && current_user.enrolled_in?(course) %>
+                      <div class="mt-1">
+                        <a href="<%= course_lesson_path(course, course.lessons.first) if course.lessons.any? %>" 
+                           class="text-xs bg-green-100 text-green-700 px-2 py-1 rounded hover:bg-green-200 transition-colors">
+                          학습하기
+                        </a>
+                      </div>
+                    <% end %>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- 사이드바 액션 -->
+      <div class="space-y-6">
+        <!-- 액션 버튼들 -->
+        <div class="bg-white rounded-lg shadow-md p-6">
+          <h3 class="text-lg font-semibold text-gray-900 mb-4">액션</h3>
+          
+          <div class="space-y-3">
+            <% if @payment.approved? %>
+              <a href="<%= my_courses_path %>" 
+                 class="w-full bg-green-600 text-white py-2 px-4 rounded-lg font-medium hover:bg-green-700 transition-colors duration-200 inline-flex items-center justify-center">
+                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                </svg>
+                내 학습으로 이동
+              </a>
+            <% elsif @payment.failed? %>
+              <a href="<%= new_payment_path %>" 
+                 class="w-full bg-blue-600 text-white py-2 px-4 rounded-lg font-medium hover:bg-blue-700 transition-colors duration-200 inline-flex items-center justify-center">
+                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                </svg>
+                다시 결제하기
+              </a>
+            <% end %>
+            
+            <button onclick="window.print()" 
+                    class="w-full bg-gray-600 text-white py-2 px-4 rounded-lg font-medium hover:bg-gray-700 transition-colors duration-200 inline-flex items-center justify-center">
+              <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
+              </svg>
+              영수증 인쇄
+            </button>
+          </div>
+        </div>
+        
+        <!-- 고객센터 정보 -->
+        <div class="bg-blue-50 border border-blue-200 rounded-lg p-6">
+          <h3 class="text-lg font-semibold text-blue-800 mb-3">고객센터</h3>
+          
+          <div class="text-sm text-blue-700 space-y-2">
+            <p><strong>전화:</strong> 1588-0000</p>
+            <p><strong>이메일:</strong> support@inflearn.com</p>
+            <p><strong>운영시간:</strong> 평일 09:00 ~ 18:00</p>
+            <p class="text-xs text-blue-600 mt-3">
+              결제 관련 문의 시 주문번호를 말씀해 주세요.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 프린트 스타일 -->
+<style media="print">
+  .no-print { display: none !important; }
+  .container { max-width: none !important; margin: 0 !important; padding: 0 !important; }
+  .shadow-md { box-shadow: none !important; }
+  .bg-gray-50 { background-color: white !important; }
+  .text-green-600, .text-blue-600 { color: black !important; }
+</style>

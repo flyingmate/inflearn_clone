@@ -1,0 +1,95 @@
+<div class="flex items-center justify-between mb-6">
+  <div>
+    <h1 class="text-3xl font-bold tracking-tight">리뷰 수정</h1>
+    <p class="text-muted-foreground">리뷰 내용을 수정합니다</p>
+  </div>
+</div>
+
+<div class="max-w-2xl">
+  <div class="rounded-lg border bg-card text-card-foreground shadow-sm">
+    <div class="flex flex-col space-y-1.5 p-6">
+      <h3 class="text-2xl font-semibold leading-none tracking-tight">리뷰 정보</h3>
+      <p class="text-sm text-muted-foreground">리뷰의 내용을 수정하세요</p>
+    </div>
+    <div class="p-6 pt-0">
+      <%= form_with model: [:admin, @review], local: true, class: "space-y-6" do |form| %>
+        <% if @review.errors.any? %>
+          <div class="rounded-lg border border-red-200 bg-red-50 p-4">
+            <div class="flex">
+              <div class="flex-shrink-0">
+                <svg class="h-5 w-5 text-red-400" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path>
+                </svg>
+              </div>
+              <div class="ml-3">
+                <h3 class="text-sm font-medium text-red-800">오류가 발생했습니다</h3>
+                <div class="mt-2 text-sm text-red-700">
+                  <ul class="list-disc space-y-1 pl-5">
+                    <% @review.errors.full_messages.each do |message| %>
+                      <li><%= message %></li>
+                    <% end %>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        <% end %>
+
+        <!-- 대상 강의 표시 (읽기 전용) -->
+        <div class="rounded-lg border bg-muted/50 p-4">
+          <div class="flex items-center space-x-3">
+            <div class="h-10 w-10 rounded-lg bg-muted flex items-center justify-center">
+              <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+              </svg>
+            </div>
+            <div>
+              <p class="text-sm font-medium">대상 강의</p>
+              <% if @review.course %>
+                <p class="text-sm text-muted-foreground"><%= @review.course.title %></p>
+              <% else %>
+                <p class="text-sm text-red-500">삭제된 강의</p>
+              <% end %>
+            </div>
+          </div>
+        </div>
+
+        <!-- 작성자 표시 (읽기 전용) -->
+        <div class="rounded-lg border bg-muted/50 p-4">
+          <div class="flex items-center space-x-3">
+            <div class="h-10 w-10 rounded-full bg-muted flex items-center justify-center">
+              <span class="text-sm font-medium"><%= @review.user.name.first %></span>
+            </div>
+            <div>
+              <p class="text-sm font-medium">작성자</p>
+              <p class="text-sm text-muted-foreground"><%= @review.user.name %> (<%= @review.user.email %>)</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid gap-4">
+          <div class="grid gap-2">
+            <%= form.label :rating, "평점", class: "text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70" %>
+            <%= form.select :rating, options_for_select([
+              ['1점', 1],
+              ['2점', 2],
+              ['3점', 3],
+              ['4점', 4],
+              ['5점', 5]
+            ], @review.rating), {}, { class: "flex h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50" } %>
+          </div>
+
+          <div class="grid gap-2">
+            <%= form.label :content, "리뷰 내용", class: "text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70" %>
+            <%= form.text_area :content, rows: 6, class: "flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50", placeholder: "리뷰 내용을 입력하세요" %>
+          </div>
+        </div>
+
+        <div class="flex items-center space-x-2 pt-4">
+          <%= form.submit "리뷰 수정", class: "inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-10 px-4 py-2" %>
+          <%= link_to "취소", admin_review_path(@review), class: "inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2" %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

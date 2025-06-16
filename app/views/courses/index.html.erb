@@ -1,0 +1,205 @@
+<!-- 페이지 헤더 -->
+<div class="mb-8">
+  <% if @query.present? %>
+    <h1 class="text-2xl font-bold mb-2">"<%= @query %>" 검색 결과</h1>
+    <p class="text-gray-600">총 <%= @courses.total_entries %>개의 강의가 검색되었습니다.</p>
+  <% elsif @category.present? %>
+    <h1 class="text-2xl font-bold mb-2"><%= @categories.find { |c| c[:slug] == @category }&.dig(:name) || @category %> 강의</h1>
+    <p class="text-gray-600">총 <%= @courses.total_entries %>개의 강의가 있습니다.</p>
+  <% else %>
+    <h1 class="text-2xl font-bold mb-2">인기 강의</h1>
+    <p class="text-gray-600">인프런에서 가장 인기있는 강의를 만나보세요</p>
+  <% end %>
+</div>
+
+<!-- 필터 영역 -->
+<div class="mb-8">
+  <!-- 카테고리 필터 -->
+  <div class="mb-4">
+    <div class="flex flex-wrap gap-2 items-center">
+      <span class="text-gray-700 font-medium mr-2">카테고리:</span>
+      <a href="<%= courses_path(level: @level, query: @query) %>" 
+         class="<%= !@category ? 'bg-green-500 text-white' : 'bg-gray-200 text-gray-700' %> px-3 py-1 rounded-full text-sm hover:bg-green-500 hover:text-white transition-colors duration-200">
+        전체
+      </a>
+      <% @categories.each do |category| %>
+        <a href="<%= courses_path(category: category[:slug], level: @level, query: @query) %>" 
+           class="<%= @category == category[:slug] ? 'bg-green-500 text-white' : 'bg-gray-200 text-gray-700' %> px-3 py-1 rounded-full text-sm hover:bg-green-500 hover:text-white transition-colors duration-200">
+          <%= category[:name] %>
+        </a>
+      <% end %>
+    </div>
+  </div>
+  
+  <!-- 레벨 필터 (데스크톱: 우측 정렬, 모바일: 왼쪽 정렬) -->
+  <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center">
+    <div class="flex-1 hidden sm:block"></div>
+    <div class="flex flex-wrap gap-2 items-center">
+      <span class="text-gray-700 font-medium mr-2">레벨:</span>
+      <a href="<%= courses_path(category: @category, query: @query) %>" 
+         class="<%= !@level ? 'bg-blue-500 text-white' : 'bg-gray-200 text-gray-700' %> px-3 py-1 rounded-full text-sm hover:bg-blue-500 hover:text-white transition-colors duration-200">
+        전체
+      </a>
+      <a href="<%= courses_path(category: @category, level: 'beginner', query: @query) %>" 
+         class="<%= @level == 'beginner' ? 'bg-blue-500 text-white' : 'bg-gray-200 text-gray-700' %> px-3 py-1 rounded-full text-sm hover:bg-blue-500 hover:text-white transition-colors duration-200">
+        입문
+      </a>
+      <a href="<%= courses_path(category: @category, level: 'intermediate', query: @query) %>" 
+         class="<%= @level == 'intermediate' ? 'bg-blue-500 text-white' : 'bg-gray-200 text-gray-700' %> px-3 py-1 rounded-full text-sm hover:bg-blue-500 hover:text-white transition-colors duration-200">
+        중급
+      </a>
+      <a href="<%= courses_path(category: @category, level: 'advanced', query: @query) %>" 
+         class="<%= @level == 'advanced' ? 'bg-blue-500 text-white' : 'bg-gray-200 text-gray-700' %> px-3 py-1 rounded-full text-sm hover:bg-blue-500 hover:text-white transition-colors duration-200">
+        고급
+      </a>
+    </div>
+  </div>
+  
+  <!-- 현재 필터 상태 표시 -->
+  <% if @category.present? || @level.present? || @query.present? %>
+    <div class="mt-4 flex items-center gap-2 text-sm">
+      <span class="text-gray-600">현재 필터:</span>
+      <% if @category.present? %>
+        <span class="inline-flex items-center px-2 py-1 bg-green-100 text-green-800 rounded-full">
+          <%= @categories.find { |c| c[:slug] == @category }&.dig(:name) || @category %>
+          <a href="<%= courses_path(level: @level, query: @query) %>" class="ml-1 text-green-600 hover:text-green-800">
+            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+          </a>
+        </span>
+      <% end %>
+      <% if @level.present? %>
+        <span class="inline-flex items-center px-2 py-1 bg-blue-100 text-blue-800 rounded-full">
+          <%= @level == 'beginner' ? '입문' : (@level == 'intermediate' ? '중급' : '고급') %>
+          <a href="<%= courses_path(category: @category, query: @query) %>" class="ml-1 text-blue-600 hover:text-blue-800">
+            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+          </a>
+        </span>
+      <% end %>
+      <% if @query.present? %>
+        <span class="inline-flex items-center px-2 py-1 bg-gray-100 text-gray-800 rounded-full">
+          "<%= @query %>"
+          <a href="<%= courses_path(category: @category, level: @level) %>" class="ml-1 text-gray-600 hover:text-gray-800">
+            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+          </a>
+        </span>
+      <% end %>
+      <a href="<%= courses_path %>" class="text-gray-500 hover:text-gray-700 text-xs underline">모든 필터 제거</a>
+    </div>
+  <% end %>
+</div>
+
+<!-- 강의 목록 -->
+<% if @courses.any? %>
+  <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+    <% @courses.each do |course| %>
+      <div class="bg-white rounded-lg overflow-hidden shadow-sm border border-gray-200 hover:shadow-md transition duration-300 h-full flex flex-col">
+        <a href="<%= course_path(course) %>" class="flex flex-col h-full">
+          <div class="relative w-full pt-[56.25%] bg-gray-100 overflow-hidden">
+            <% if course.thumbnail.present? %>
+              <img 
+                src="<%= course.thumbnail %>" 
+                alt="<%= course.title %>" 
+                class="absolute inset-0 w-full h-full object-cover" 
+                onerror="this.onerror=null; this.src='https://placehold.co/640x360/cccccc/666666?text=Course+Image';"
+              >
+            <% else %>
+              <div class="absolute inset-0 w-full h-full bg-gray-200 flex items-center justify-center">
+                <span class="text-gray-500">이미지 없음</span>
+              </div>
+            <% end %>
+            <div class="absolute top-2 right-2 bg-black bg-opacity-60 text-white text-xs px-2 py-1 rounded-full">
+              <%= course.duration %>시간
+            </div>
+          </div>
+          
+          <div class="p-4 flex-grow flex flex-col">
+            <div class="mb-auto">
+              <h3 class="text-lg font-semibold mb-2 line-clamp-2 hover:text-green-600 transition-colors"><%= course.title %></h3>
+              <p class="text-sm text-gray-600 mb-2"><%= course.instructor.name %></p>
+            </div>
+            
+            <div class="mt-2">
+              <div class="flex items-center mb-2">
+                <% avg_rating = course.average_rating %>
+                <div class="flex text-yellow-400">
+                  <% 5.times do |i| %>
+                    <% if avg_rating >= i + 1 %>
+                      <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"></path></svg>
+                    <% elsif avg_rating > i && avg_rating < i + 1 %>
+                      <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M22 9.24l-7.19-.62L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27 18.18 21l-1.63-7.03L22 9.24zM12 15.4V6.1l1.71 4.04 4.38.38-3.32 2.88 1 4.28L12 15.4z"></path></svg>
+                    <% else %>
+                      <svg class="w-4 h-4 fill-current text-gray-300" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"></path></svg>
+                    <% end %>
+                  <% end %>
+                </div>
+                <span class="text-sm text-gray-600 ml-1">(<%= course.reviews.count %>)</span>
+                <span class="text-sm text-gray-600 ml-auto"><%= course.total_students %>명</span>
+              </div>
+              
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-lg text-green-600"><%= course.price == 0 ? '무료' : "₩#{number_with_delimiter(course.price)}" %></span>
+                <span class="text-xs px-2 py-1 bg-gray-100 text-gray-700 rounded-full border border-gray-200"><%= course.level == 'beginner' ? '입문' : (course.level == 'intermediate' ? '중급' : '고급') %></span>
+              </div>
+            </div>
+          </div>
+        </a>
+      </div>
+    <% end %>
+  </div>
+  
+  <!-- 페이지네이션 -->
+  <div class="mt-8 flex justify-center">
+    <% if @courses.total_pages > 1 %>
+      <nav class="isolate inline-flex -space-x-px rounded-md shadow-sm" aria-label="Pagination">
+        <!-- 이전 페이지 -->
+        <% if @courses.previous_page %>
+          <%= link_to raw('&laquo; 이전'), {page: @courses.previous_page, category: @category, level: @level, query: @query}, class: "relative inline-flex items-center rounded-l-md px-3 py-2 text-gray-700 ring-1 ring-inset ring-gray-300 hover:bg-gray-50" %>
+        <% else %>
+          <span class="relative inline-flex items-center rounded-l-md px-3 py-2 text-gray-300 ring-1 ring-inset ring-gray-300 cursor-not-allowed">&laquo; 이전</span>
+        <% end %>
+        
+        <!-- 페이지 번호 -->
+        <% (1..@courses.total_pages).each do |page| %>
+          <% if page == @courses.current_page %>
+            <span class="relative z-10 inline-flex items-center bg-green-600 px-4 py-2 text-sm font-semibold text-white focus:z-20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-600"><%= page %></span>
+          <% elsif page < @courses.current_page - 2 || page > @courses.current_page + 2 %>
+            <% if page == 1 || page == @courses.total_pages || page == @courses.current_page - 3 || page == @courses.current_page + 3 %>
+              <%= link_to page, {page: page, category: @category, level: @level, query: @query}, class: "relative inline-flex items-center px-4 py-2 text-sm font-semibold text-gray-900 ring-1 ring-inset ring-gray-300 hover:bg-gray-50 focus:z-20 focus:outline-offset-0" %>
+            <% elsif page == 2 || page == @courses.total_pages - 1 %>
+              <span class="relative inline-flex items-center px-4 py-2 text-sm font-semibold text-gray-700 ring-1 ring-inset ring-gray-300">...</span>
+            <% end %>
+          <% else %>
+            <%= link_to page, {page: page, category: @category, level: @level, query: @query}, class: "relative inline-flex items-center px-4 py-2 text-sm font-semibold text-gray-900 ring-1 ring-inset ring-gray-300 hover:bg-gray-50 focus:z-20 focus:outline-offset-0" %>
+          <% end %>
+        <% end %>
+        
+        <!-- 다음 페이지 -->
+        <% if @courses.next_page %>
+          <%= link_to raw('다음 &raquo;'), {page: @courses.next_page, category: @category, level: @level, query: @query}, class: "relative inline-flex items-center rounded-r-md px-3 py-2 text-gray-700 ring-1 ring-inset ring-gray-300 hover:bg-gray-50" %>
+        <% else %>
+          <span class="relative inline-flex items-center rounded-r-md px-3 py-2 text-gray-300 ring-1 ring-inset ring-gray-300 cursor-not-allowed">다음 &raquo;</span>
+        <% end %>
+      </nav>
+    <% end %>
+  </div>
+<% else %>
+  <div class="bg-gray-100 p-8 rounded-lg text-center">
+    <p class="text-xl text-gray-600 mb-4">검색 결과가 없습니다.</p>
+    <a href="<%= courses_path %>" class="text-green-500 hover:underline">모든 강의 보기</a>
+  </div>
+<% end %>
+
+<!-- 강사 등록 버튼 -->
+<% if current_user && current_user.instructor? %>
+  <div class="fixed bottom-8 right-8">
+    <a href="<%= new_instructor_course_path %>" class="bg-green-500 text-white rounded-full p-4 shadow-lg hover:bg-green-600 transition">
+      <i class="bi bi-plus text-2xl"></i>
+    </a>
+  </div>
+<% end %>
