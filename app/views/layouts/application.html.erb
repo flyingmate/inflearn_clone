@@ -181,12 +181,28 @@
     <!-- 플래시 메시지를 Toast로 변환 -->
     <% if flash.any? %>
       <script>
-        document.addEventListener('turbo:load', function() {
+        // 즉시 실행하여 중복 방지
+        (function() {
+          // 이미 처리된 메시지인지 확인
+          if (window.flashMessageProcessed) {
+            return;
+          }
+          window.flashMessageProcessed = true;
+          
           <% flash.each do |type, message| %>
             showToast('<%= j(message) %>', '<%= type %>');
           <% end %>
-        });
+          
+          // 페이지 이동 시 플래그 초기화
+          document.addEventListener('turbo:before-cache', function() {
+            window.flashMessageProcessed = false;
+          });
+        })();
       </script>
+      <% 
+        # Flash 메시지를 소비하여 중복 방지
+        flash.discard 
+      %>
     <% end %>
 
     <!-- 메인 콘텐츠 -->

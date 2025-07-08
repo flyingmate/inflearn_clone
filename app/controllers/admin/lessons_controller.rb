@@ -2,7 +2,8 @@ class Admin::LessonsController < Admin::ApplicationController
   before_action :set_lesson, only: [:show, :edit, :update, :destroy]
   
   def index
-    @lessons = Lesson.includes(:course)
+    @lessons = Lesson.joins(:course)
+                    .includes(course: :instructor)
                     .order(created_at: :desc)
                     .page(params[:page])
   end

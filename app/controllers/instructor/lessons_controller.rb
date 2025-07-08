@@ -60,6 +60,6 @@ class Instructor::LessonsController < ApplicationController
   end
 
   def lesson_params
-    params.require(:lesson).permit(:title, :content, :video_url, :order, :description, :duration, :thumbnail_url)
+    params.require(:lesson).permit(:title, :content, :video_url, :order, :description, :duration, :thumbnail_url, :image, :video)
   end
 end

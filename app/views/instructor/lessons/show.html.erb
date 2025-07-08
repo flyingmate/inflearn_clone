@@ -67,7 +67,18 @@
       <!-- 수업 내용 -->
       <div class="lg:col-span-2">
         <!-- 비디오 플레이어 -->
-        <% if @lesson.video_url.present? %>
+        <% if @lesson.video.attached? %>
+          <div class="bg-black rounded-lg overflow-hidden mb-6">
+            <video 
+              controls 
+              class="w-full h-auto"
+              poster="<%= @lesson.image.attached? ? url_for(@lesson.image) : (@lesson.thumbnail_url if @lesson.thumbnail_url.present?) %>"
+            >
+              <source src="<%= url_for(@lesson.video) %>" type="<%= @lesson.video.content_type %>">
+              <p class="text-white p-4">브라우저에서 비디오를 지원하지 않습니다.</p>
+            </video>
+          </div>
+        <% elsif @lesson.video_url.present? %>
           <div class="bg-black rounded-lg overflow-hidden mb-6">
             <video 
               controls 
@@ -77,6 +88,10 @@
               <source src="<%= @lesson.video_url %>" type="video/mp4">
               <p class="text-white p-4">브라우저에서 비디오를 지원하지 않습니다.</p>
             </video>
+          </div>
+        <% elsif @lesson.image.attached? %>
+          <div class="bg-gray-200 rounded-lg overflow-hidden mb-6 aspect-video flex items-center justify-center">
+            <img src="<%= url_for(@lesson.image) %>" alt="<%= @lesson.title %>" class="max-w-full max-h-full object-contain">
           </div>
         <% elsif @lesson.thumbnail_url.present? %>
           <div class="bg-gray-200 rounded-lg overflow-hidden mb-6 aspect-video flex items-center justify-center">

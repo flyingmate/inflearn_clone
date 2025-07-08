@@ -42,15 +42,21 @@
               </div>
             </td>
             <td class="p-4 align-middle [&:has([role=checkbox])]:pr-0">
-              <div class="text-sm"><%= lesson.course.title %></div>
+              <div class="text-sm">
+                <%= lesson.course&.title || "강의 없음" %>
+              </div>
             </td>
             <td class="p-4 align-middle [&:has([role=checkbox])]:pr-0">
-              <div class="flex items-center space-x-2">
-                <div class="h-8 w-8 rounded-full bg-muted flex items-center justify-center">
-                  <span class="text-xs font-medium"><%= lesson.course.instructor.name.first %></span>
+              <% if lesson.course&.instructor %>
+                <div class="flex items-center space-x-2">
+                  <div class="h-8 w-8 rounded-full bg-muted flex items-center justify-center">
+                    <span class="text-xs font-medium"><%= lesson.course.instructor.name.first %></span>
+                  </div>
+                  <div class="text-sm"><%= lesson.course.instructor.name %></div>
                 </div>
-                <div class="text-sm"><%= lesson.course.instructor.name %></div>
-              </div>
+              <% else %>
+                <div class="text-sm text-muted-foreground">강사 정보 없음</div>
+              <% end %>
             </td>
             <td class="p-4 align-middle [&:has([role=checkbox])]:pr-0">
               <div class="flex items-center space-x-2">
